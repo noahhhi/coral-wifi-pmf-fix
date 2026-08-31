@@ -1,0 +1,10 @@
+# Sanitized excerpt from the freshly associated physical test BSS.
+# SSID, BSSID, addresses, timestamps and credentials are intentionally omitted.
+
+security=WPA3-SAE
+band=5GHz
+channel_width=80MHz
+rsn_capabilities=MFP-required MFP-capable (0x00cc)
+mfpc=1
+mfpr=1
+maximum_observed_link_rate_mbit_s=866

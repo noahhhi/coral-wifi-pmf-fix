@@ -1,0 +1,45 @@
+qcacld-3.0: negotiate optional PMF from both peers
+
+qcacld sets MFPEnabled only when the cfg80211 connect request marks PMF
+as required. For optional PMF, the station RSN IE still advertises MFPC,
+but the driver neither selects management encryption for the peer nor
+appends the BIP group management cipher.
+
+This leaves the RSN IE and peer state inconsistent. On coral with
+LineageOS 23.2, a WPA2/WPA3 transition BSS measured 25.50-27.03 Mbit/s
+with optional PMF, compared with 216.51 Mbit/s when PMF was disabled.
+
+Google's qcacld change enabled peer PMF from the station RSN
+capabilities. Lineage reverted that change for redbull after a WPA2-PSK
+throughput regression; its station-only MFPC condition could enable PMF
+handling even when the AP did not advertise MFPC.
+
+Backport the functional change, but require both the station and AP to
+advertise MFPC before selecting management encryption or appending the
+BIP group management cipher. The existing MFPEnabled path preserves
+required PMF, while non-MFPC WPA2 peers remain unchanged.
+
+The tested coral module contains these same three functional hunks
+against the device kernel source at a8083f0f. This draft applies cleanly
+to lineage-23.2 at d5e735b3, whose two target blobs are unchanged. The
+exact d5e735b3 candidate has not yet been built or booted. Optional-PMF
+roaming/RSO is unchanged and remains outside this test scope.
+
+Test: Build wlan.ko from coral's a8083f0f kernel source with these hunks.
+Test: Boot that module on coral with LineageOS 23.2.
+Test: Pre-patch same-LAN optional-PMF on/off/on measured 27.03, 216.51,
+      and 25.50 Mbit/s.
+Test: Patched MFPC=1/MFPR=0 transition-BSS 8-stream WAN measured 240.35,
+      210.36, and 259.91 Mbit/s.
+Test: Patched MFPC=0/MFPR=0 WPA2 80 MHz single-stream LAN measured 192.45,
+      302.86, and 290.06 Mbit/s over three 64 MiB downloads.
+Test: Patched MFPC=1/MFPR=1 WPA3-SAE 80 MHz single-stream LAN measured
+      341.361, 401.801, and 418.404 Mbit/s over three 64 MiB downloads.
+Test: Public evidence and method:
+      https://github.com/noahhhi/coral-wifi-pmf-fix/tree/v1.0.0-preview1/docs
+Link: https://android.googlesource.com/kernel/msm-modules/qcacld/+/f8bf111
+Link: https://review.lineageos.org/c/401142
+Link: https://gitlab.com/LineageOS/issues/android/-/issues/7584
+Link: https://gitlab.com/LineageOS/issues/android/-/issues/7721
+Link: https://gitlab.com/LineageOS/issues/android/-/issues/8865
+Change-Id: I81861f42b06f4d0f5ec334e6d17ff1d406b08f18

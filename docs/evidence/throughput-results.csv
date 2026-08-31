@@ -1,0 +1,15 @@
+scenario,driver,mfpc,mfpr,transport,run,mbit_per_s,interpretation
+stock_optional_a1,stock,1,0,same_lan,1,27.03,bad_state
+stock_pmf_disabled,stock,0,0,same_lan,1,216.51,control_recovered
+stock_optional_a2,stock,1,0,same_lan,1,25.50,bad_state
+patched_optional,patched,1,0,wan_8_stream,1,240.35,fixed_floor_absent
+patched_optional,patched,1,0,wan_8_stream,2,210.36,fixed_floor_absent
+patched_optional,patched,1,0,wan_8_stream,3,259.91,fixed_floor_absent
+patched_legacy,patched,0,0,lan_single_stream_64mib,1,192.45,no_legacy_regression_observed
+patched_legacy,patched,0,0,lan_single_stream_64mib,2,302.86,no_legacy_regression_observed
+patched_legacy,patched,0,0,lan_single_stream_64mib,3,290.06,no_legacy_regression_observed
+patched_required,patched,1,1,lan_single_stream_64mib,1,341.361,physical_mfpr1_pass
+patched_required,patched,1,1,lan_single_stream_64mib,2,401.801,physical_mfpr1_pass
+patched_required,patched,1,1,lan_single_stream_64mib,3,418.404,physical_mfpr1_pass
+fast_user_before,stock_unknown_capture,unknown,unknown,fast_com,1,27.0,illustrative_only
+fast_user_after,patched,unknown,unknown,fast_com,1,710.0,illustrative_only

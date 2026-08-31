@@ -1,0 +1,6 @@
+id=coral_wifi_pmf_driver_fix
+name=Pixel 4 XL Optional PMF Driver Fix
+version=1.0.0-preview1
+versionCode=2026083101
+author=noahhhi and contributors
+description=Fail-closed qcacld optional-PMF fix for the exact tested coral kernel and wlan.ko identity.
