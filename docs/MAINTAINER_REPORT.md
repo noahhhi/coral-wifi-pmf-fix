@@ -1,5 +1,8 @@
 # Maintainer report
 
+[Evidence index](evidence/README.md) | [Test matrix](TEST_MATRIX.md) |
+[XDA field reports](XDA_FIELD_REPORTS.md)
+
 ## Summary
 
 Pixel 4 XL (`coral`) on LineageOS 23.2 could associate normally at an
@@ -11,6 +14,10 @@ A same-device, same-BSSID, same-LAN-endpoint A-B-A test measured:
 - PMF on: 27.03 Mbit/s;
 - PMF disabled: 216.51 Mbit/s;
 - PMF restored: 25.50 Mbit/s.
+
+The privacy-sanitized [A-B-A measurement excerpt](evidence/controlled-a-b-a.txt)
+preserves the payload, elapsed-time, byte-rate and latency fields behind these
+rounded values.
 
 The minimal qcacld patch makes management encryption, BIP group-management
 cipher encoding and RSN IE length use the same negotiated PMF condition. It
@@ -72,6 +79,9 @@ The physical Required test used a fresh associated beacon that reported
 `MFP-required MFP-capable (0x00cc)`, WPA3-SAE, 5 GHz, 80 MHz and a link rate up
 to 866 Mbit/s. The associated BSSID and MFPR state remained stable; no new WLAN
 critical log was observed.
+
+The central [evidence index](evidence/README.md) links each row to its beacon,
+sanitized local transcript or explicitly labelled archived summary.
 
 Rows with different transports must not be compared as radio benchmarks. The
 causal evidence is the same-endpoint A-B-A plus the disappearance of the fixed

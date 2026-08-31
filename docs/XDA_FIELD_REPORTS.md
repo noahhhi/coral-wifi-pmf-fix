@@ -1,5 +1,7 @@
 # XDA field reports
 
+[Evidence index](evidence/README.md) | [Maintainer report](MAINTAINER_REPORT.md)
+
 The referenced Pixel 4 XL LineageOS thread was reviewed across all 14 pages
 (274 posts available at review time). These reports are intentionally separated
 from the controlled PMF evidence.

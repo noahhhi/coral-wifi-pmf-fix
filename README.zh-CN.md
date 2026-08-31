@@ -21,6 +21,10 @@ MFPC 时，使用一致的管理帧加密、BIP 和 RSN IE 长度状态。
 Fast.com 修复后截图显示 710 Mbit/s，但它只是直观补充，不代替同
 端点 A-B-A 和物理 `MFPR=1` beacon 的因果证据。
 
+[公开证据总索引](docs/evidence/README.md) 已把 Fast.com 截图、同端点
+A-B-A、脱敏本地脚本输出、物理 `MFPR=1` beacon、XDA 反馈、反例、源码
+补丁和 Release 逐项互链。不同传输协议的结果不会被当作横向性能排名。
+
 公开模块是 Magisk 技术预览版，会严格校验设备、内核 release、原厂
 `wlan.ko` 哈希、载荷哈希和 vermagic；任一不匹配都会 fail closed。
 安装前请阅读 [INSTALL.md](docs/INSTALL.md) 和

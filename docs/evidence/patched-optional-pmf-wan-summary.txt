@@ -1,0 +1,22 @@
+# Privacy-sanitized archived result summary.
+# The source artifact retained round-level results, not a per-stream raw
+# transcript. This file is therefore intentionally labelled as a summary.
+
+record_type=archived_report_summary
+device=Google Pixel 4 XL (coral)
+driver=patched
+security=WPA2/WPA3 transition BSS
+mfpc=1
+mfpr=0
+transport=IPv4 WAN, eight concurrent HTTP streams
+bytes_per_stream=25000000
+total_bytes_per_round=200000000
+completion_metric=maximum_per_stream_time_total
+calculation=total_successful_bytes*8/slowest_stream_seconds/1000000
+
+round=1 successful_streams=8/8 slowest_stream_seconds=6.656913 mbit_per_s=240.35
+round=2 successful_streams=8/8 slowest_stream_seconds=7.606104 mbit_per_s=210.36
+round=3 successful_streams=8/8 slowest_stream_seconds=6.155905 mbit_per_s=259.91
+
+verdict=FIXED_25_MBIT_PER_S_FLOOR_ABSENT
+scope=PUBLIC_WAN_REGRESSION_CHECK_NOT_WIFI_CEILING

@@ -35,11 +35,14 @@ illustrative and is not the causal proof.
 
 These are separate Fast.com sessions, not a same-endpoint controlled benchmark.
 The public copies are top-cropped to omit connection details and have all
-metadata removed; the displayed result pixels are unchanged.
+identifying/textual metadata removed; the displayed result pixels are
+unchanged.
 
-See [the maintainer report](docs/MAINTAINER_REPORT.md),
-[test matrix](docs/TEST_MATRIX.md), and
-[raw public evidence summary](docs/evidence/README.md).
+Start with the [public evidence index](docs/evidence/README.md), which links
+every numeric result to its sanitized transcript or archived summary and also
+connects the Fast.com screenshots, physical beacon, XDA reports, patch and
+Release. See also the [maintainer report](docs/MAINTAINER_REPORT.md) and
+[test matrix](docs/TEST_MATRIX.md).
 
 ## Repository contents
 

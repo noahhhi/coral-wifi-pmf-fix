@@ -1,5 +1,7 @@
 # Test matrix
 
+[Evidence index](evidence/README.md) | [Maintainer report](MAINTAINER_REPORT.md)
+
 ## Interpretation rules
 
 - Mbit/s values are application-layer throughput, not PHY rates.
@@ -12,14 +14,14 @@
 
 ## Controlled results
 
-| ID | Driver | Security | MFPC | MFPR | Endpoint | Runs (Mbit/s) | Result |
-|---|---|---|---:|---:|---|---:|---|
-| A1 | stock | transition BSS, PMF on | 1 | 0 | same LAN | 27.03 | bad state reproduced |
-| B | stock | temporary PMF off | 0 | 0 | same LAN | 216.51 | control recovered |
-| A2 | stock | transition BSS, PMF restored | 1 | 0 | same LAN | 25.50 | bad state reproduced |
-| P1 | patched | transition BSS | 1 | 0 | 8-stream WAN | 240.35 / 210.36 / 259.91 | fixed floor absent |
-| P2 | patched | legacy WPA2 | 0 | 0 | 64 MiB LAN | 192.45 / 302.86 / 290.06 | no legacy regression observed |
-| P3 | patched | WPA3-SAE Required | 1 | 1 | 64 MiB LAN | 341.361 / 401.801 / 418.404 | physical Required pass |
+| ID | Driver | Security | MFPC | MFPR | Endpoint | Runs (Mbit/s) | Result | Evidence |
+|---|---|---|---:|---:|---|---:|---|---|
+| A1 | stock | transition BSS, PMF on | 1 | 0 | same LAN | 27.03 | bad state reproduced | [A-B-A excerpt](evidence/controlled-a-b-a.txt) |
+| B | stock | temporary PMF off | 0 | 0 | same LAN | 216.51 | control recovered | [A-B-A excerpt](evidence/controlled-a-b-a.txt) |
+| A2 | stock | transition BSS, PMF restored | 1 | 0 | same LAN | 25.50 | bad state reproduced | [A-B-A excerpt](evidence/controlled-a-b-a.txt) |
+| P1 | patched | transition BSS | 1 | 0 | 8-stream WAN | 240.35 / 210.36 / 259.91 | fixed floor absent | [Archived summary](evidence/patched-optional-pmf-wan-summary.txt) |
+| P2 | patched | legacy WPA2 | 0 | 0 | 64 MiB LAN | 192.45 / 302.86 / 290.06 | no legacy regression observed | [Local excerpt](evidence/legacy-mfpc0-local-throughput.txt) |
+| P3 | patched | WPA3-SAE Required | 1 | 1 | 64 MiB LAN | 341.361 / 401.801 / 418.404 | physical Required pass | [Beacon](evidence/mfpr1-beacon.txt), [local excerpt](evidence/mfpr1-local-throughput.txt) |
 
 ## Physical MFPR=1 gate
 

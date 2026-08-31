@@ -1,10 +1,76 @@
-# Public evidence
+# Public evidence index
+
+This is the canonical evidence landing page for the Pixel 4 XL (`coral`)
+optional-PMF throughput fix. It connects the user-visible Wi-Fi result, the
+controlled local tests, the physical PMF Required gate, independent field
+reports, the root-cause analysis and the release artifacts.
+
+## Evidence boundary
+
+Only the stock-driver A-B-A sequence is a direct speed comparison: the same
+phone, BSSID, LAN endpoint, payload and single-stream transport were used while
+optional PMF was changed on/off/on. The WAN, legacy-LAN, Required-LAN and
+Fast.com rows use different transports or sessions. They are regression or
+corroboration evidence and must not be ranked against one another as radio
+benchmarks.
+
+## Evidence map
+
+| Question | Path and result (Mbit/s) | What it establishes | Primary evidence |
+|---|---|---|---|
+| Does optional PMF trigger the stock failure? | Same-LAN A-B-A: `27.03 -> 216.51 -> 25.50` | Reversible, same-endpoint causal control | [Sanitized measurement excerpt](controlled-a-b-a.txt), [CSV](throughput-results.csv), [matrix](../TEST_MATRIX.md#controlled-results) |
+| Is the fixed optional-PMF path still stuck near 25? | Eight-stream WAN: `240.35 / 210.36 / 259.91` | The fixed floor is absent; not a Wi-Fi ceiling test | [Archived report summary](patched-optional-pmf-wan-summary.txt), [matrix](../TEST_MATRIX.md#controlled-results) |
+| Did the patch regress a non-MFPC WPA2 AP? | 64 MiB single-stream LAN: `192.45 / 302.86 / 290.06` | No legacy false-branch regression was observed | [Sanitized measurement excerpt](legacy-mfpc0-local-throughput.txt), [CSV](throughput-results.csv) |
+| Does real PMF Required still work? | 64 MiB single-stream LAN: `341.361 / 401.801 / 418.404` | Physical `MFPC=1, MFPR=1` association and data-path pass | [Fresh beacon excerpt](mfpr1-beacon.txt), [sanitized measurement excerpt](mfpr1-local-throughput.txt) |
+| Is the impact visible in an ordinary browser test? | Fast.com: `27` before and `710` after | User-visible illustration only; separate sessions | [Screenshots and limits](#fastcom-illustration) |
+| Did other LineageOS users report related symptoms? | Roughly `10-13` down while peers reached much higher rates, plus AP-specific failures | Independent field symptoms, not PMF causation | [XDA review with counterevidence](../XDA_FIELD_REPORTS.md) |
+| What changed in the driver? | Three conditions in two qcacld files | Reviewable root-cause repair | [Maintainer report](../MAINTAINER_REPORT.md), [minimal diff](../../patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff) |
+| How is it proposed and packaged? | Gerrit draft plus fail-closed Magisk preview | Review and hobbyist validation path | [Gerrit notes](../GERRIT_SUBMISSION.md), [commit-message draft](../../patches/GERRIT_COMMIT_MESSAGE.txt), [Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.0.0-preview1) |
+
+## Controlled Wi-Fi and local-script evidence
+
+The machine-readable [`throughput-results.csv`](throughput-results.csv)
+contains every published numeric row. The human-readable
+[`TEST_MATRIX.md`](../TEST_MATRIX.md) records the interpretation rules and the
+physical Required gate.
+
+The three local measurement excerpts are privacy-sanitized derivatives of the
+archived raw captures. They retain payload sizes, elapsed time, byte rate,
+calculated Mbit/s and verdict, while removing network and device identifiers:
+
+- [stock optional-PMF same-endpoint A-B-A](controlled-a-b-a.txt);
+- [patched legacy WPA2 (`MFPC=0, MFPR=0`) local test](legacy-mfpc0-local-throughput.txt);
+- [patched physical Required (`MFPC=1, MFPR=1`) local test](mfpr1-local-throughput.txt).
+
+Every local single-stream rate is calculated as:
+
+```text
+Mbit/s = speed_Bps * 8 / 1,000,000
+```
+
+The patched optional-PMF WAN artifact retained only round-level results. Its
+[public file](patched-optional-pmf-wan-summary.txt) is therefore labelled an
+archived summary, not a raw per-stream transcript.
+
+## Physical PMF Required gate
+
+The Required regression did not start until a fresh scan of the currently
+associated BSS advertised both capability bits. The sanitized beacon excerpt
+is [`mfpr1-beacon.txt`](mfpr1-beacon.txt):
+
+```text
+MFP-required MFP-capable (0x00cc)
+```
+
+The association used WPA3-SAE, 5 GHz, 80 MHz 802.11ac, reached an observed
+866 Mbit/s negotiated link rate, kept the BSSID and MFPR state stable across
+all three local runs, and produced no new WLAN crash/fatal/SSR/heartbeat event.
 
 ## Fast.com illustration
 
 | User-provided pre-fix session | User-provided post-fix session |
 |---|---|
-| ![Pre-fix Fast.com result: 27 Mbps](fast-before-27mbps.png) | ![Post-fix Fast.com result: 710 Mbps](fast-after-710mbps.png) |
+| [![Pre-fix Fast.com result: 27 Mbps](fast-before-27mbps.png)](fast-before-27mbps.png) | [![Post-fix Fast.com result: 710 Mbps](fast-after-710mbps.png)](fast-after-710mbps.png) |
 
 The screenshots show 27 and 710 Mbit/s. They are separate Fast.com sessions,
 not a controlled same-endpoint benchmark, and are not used by themselves to
@@ -12,9 +78,9 @@ prove PMF causation.
 
 For privacy, each public image is a deterministic top crop of the user-provided
 1440x3040 PNG to 1440x1740. This removes the lower browser/client section,
-including the pre-fix session's public client address. All metadata, including
-build string, timestamp and image UUID, was removed. No pixels inside the
-retained region were retouched or generated.
+including the pre-fix session's public client address. All identifying and
+textual metadata, including build string, timestamp and image UUID, was
+removed. No pixels inside the retained region were retouched or generated.
 
 Public image SHA-256:
 
@@ -23,21 +89,36 @@ f3345680db1a0d356b9d35c79c75f376b5f9afe5c58d358d28906708520b16a1  fast-before-27
 838f9522ef836af8093b1244b4a6aa0ea94539f2abf10aae3e796f25694aea3f  fast-after-710mbps.png
 ```
 
-## Controlled numeric data
+## XDA field evidence
 
-[`throughput-results.csv`](throughput-results.csv) contains the public test
-matrix. The critical causal sequence is stock optional-PMF on/off/on on the
-same phone, BSSID and LAN endpoint: 27.03 / 216.51 / 25.50 Mbit/s.
+The strongest independent sequence in the reviewed Pixel 4 XL thread is:
 
-The physical Required regression used a fresh associated beacon containing the
-sanitized capability excerpt in
-[`mfpr1-beacon.txt`](mfpr1-beacon.txt), followed by three local single-stream
-runs at 341.361 / 401.801 / 418.404 Mbit/s.
+- [post #146](https://xdaforums.com/t/official-lineageos-23-for-the-google-pixel-4-xl.4649865/post-90400436): roughly 13 Mbit/s down and 35 Mbit/s up on LineageOS 22.2;
+- [post #194](https://xdaforums.com/t/official-lineageos-23-for-the-google-pixel-4-xl.4649865/post-90434046): asks whether the issue was fixed in LineageOS 23;
+- [post #196](https://xdaforums.com/t/official-lineageos-23-for-the-google-pixel-4-xl.4649865/post-90434061): roughly 10/30 Mbit/s after updating to official LineageOS 23 while other devices reached roughly 600/600 Mbit/s.
+
+The [full XDA review](../XDA_FIELD_REPORTS.md) also links AP-specific
+association reports, the project author's own report, and contrary reports
+from unaffected users. No reviewed post contains PMF/MFPC/MFPR or beacon
+evidence, so they only corroborate the existence of similar field symptoms.
+
+## Review and release chain
+
+- [Maintainer-facing root-cause and validation report](../MAINTAINER_REPORT.md)
+- [Complete test matrix and interpretation rules](../TEST_MATRIX.md)
+- [Minimal LineageOS qcacld patch](../../patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff)
+- [Prepared Gerrit commit message](../../patches/GERRIT_COMMIT_MESSAGE.txt)
+- [Gerrit submission notes](../GERRIT_SUBMISSION.md)
+- [Preview Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.0.0-preview1)
+- [Release checksums](../../SHA256SUMS) and [verification script](../../scripts/verify-release.sh)
+- [Evidence-file checksums](SHA256SUMS)
 
 ## Evidence hierarchy
 
-1. Same-endpoint A-B-A establishes the PMF-dependent bad state.
+1. Same-endpoint A-B-A establishes the optional-PMF-dependent stock failure.
 2. Driver-state review identifies the inconsistent optional-PMF condition.
-3. Patched optional and legacy tests check the intended and false branches.
-4. A physical MFPR=1 beacon plus throughput closes Required-mode regression.
-5. Fast.com and XDA reports illustrate user-visible impact only.
+3. Patched optional and legacy tests cover the intended and false branches.
+4. A fresh physical `MFPR=1` beacon plus local throughput closes the Required
+   regression boundary.
+5. Fast.com and XDA reports illustrate user-visible impact and field symptoms;
+   neither independently proves PMF causation.

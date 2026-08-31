@@ -25,6 +25,12 @@ and RSN IE length.
 Different rows use different transports; see the test matrix before comparing
 them.
 
+The [public evidence index](docs/evidence/README.md) hyperlinks each numeric
+result to its sanitized measurement excerpt or explicitly labelled archived
+summary, and also connects the Fast.com screenshots, physical beacon, XDA
+field reports and counterevidence. See the
+[test matrix](docs/TEST_MATRIX.md) for the interpretation rules.
+
 ## Compatibility
 
 The ZIP is Magisk-only and intentionally fail-closed. It will activate only on

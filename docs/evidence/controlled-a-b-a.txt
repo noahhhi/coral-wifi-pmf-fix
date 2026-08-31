@@ -1,0 +1,53 @@
+# Privacy-sanitized controlled A-B-A transcript.
+# SSID, BSSID, MAC addresses, IP addresses, timestamps, UUIDs and credentials
+# are omitted. Raw byte, time, byte-rate and ping values are copied from the
+# private capture; labels, Mbit/s values and verdict are normalized or derived.
+
+record_type=sanitized_raw_excerpt
+device=Google Pixel 4 XL (coral)
+driver=stock
+endpoint=same private-LAN HTTP endpoint for every included phase
+transport=HTTP single stream
+payload_bytes=33554432
+conversion=mbit_per_s=speed_Bps*8/1000000
+
+phase=A1_optional_pmf
+ieee80211w=3
+pmf=1
+bytes=33554432
+seconds=9.929744
+speed_Bps=3379183
+mbit_per_s=27.033464
+ping_average_ms=59.850
+ping_maximum_ms=208.108
+
+phase=B_pmf_disabled_control
+ieee80211w=0
+pmf_status_field=absent
+bip_status_field=absent
+pmf_negotiated=no
+pmf_negotiated_basis=ieee80211w_0_and_absent_pmf_bip_status_fields
+bytes=33554432
+seconds=1.239817
+speed_Bps=27064019
+mbit_per_s=216.512152
+ping_average_ms=11.346
+ping_maximum_ms=76.244
+
+# A direct attempt to set ieee80211w=3 returned FAIL and left PMF disabled.
+# Its 179.704416 Mbit/s result is excluded because it was not an A2 state.
+# Android's framework Wi-Fi reload then restored the saved policy; A2 was
+# measured only after ieee80211w=3 and pmf=1 were confirmed again.
+
+phase=A2_optional_pmf_exact_restore
+restore=Android framework Wi-Fi reload
+ieee80211w=3
+pmf=1
+bytes=33554432
+seconds=10.527732
+speed_Bps=3187242
+mbit_per_s=25.497936
+ping_average_ms=63.761
+ping_maximum_ms=219.464
+
+verdict=OPTIONAL_PMF_BAD_STATE_REPRODUCED_AFTER_EXACT_RESTORE

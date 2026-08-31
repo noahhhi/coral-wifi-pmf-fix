@@ -1,0 +1,22 @@
+# Privacy-sanitized legacy WPA2 local-throughput transcript.
+# SSID, BSSID, MAC addresses, IP addresses, timestamps and credentials are
+# omitted. Raw byte, time and byte-rate values are copied from the private
+# capture; labels, Mbit/s values and verdict are normalized or derived.
+
+record_type=sanitized_raw_excerpt
+device=Google Pixel 4 XL (coral)
+driver=patched
+security=legacy WPA2-PSK
+mfpc=0
+mfpr=0
+internet_upstream=not_used
+endpoint=private-LAN HTTP endpoint
+transport=HTTP single stream
+payload_bytes_per_round=67108864
+conversion=mbit_per_s=speed_Bps*8/1000000
+
+round=1 http=200 bytes=67108864 seconds=2.789600 speed_Bps=24056805 mbit_per_s=192.454440
+round=2 http=200 bytes=67108864 seconds=1.772652 speed_Bps=37857889 mbit_per_s=302.863112
+round=3 http=200 bytes=67108864 seconds=1.850927 speed_Bps=36256893 mbit_per_s=290.055144
+
+verdict=NO_LEGACY_MFPC0_REGRESSION_OBSERVED

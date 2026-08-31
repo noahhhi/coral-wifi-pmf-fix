@@ -1,0 +1,24 @@
+# Privacy-sanitized physical PMF Required local-throughput transcript.
+# SSID, BSSID, MAC addresses, IP addresses, timestamps and credentials are
+# omitted. Raw byte, time and byte-rate values are copied from the private
+# capture; labels, Mbit/s values and verdict are normalized or derived.
+
+record_type=sanitized_raw_excerpt
+device=Google Pixel 4 XL (coral)
+driver=patched
+security=WPA3-SAE
+mfpc=1
+mfpr=1
+internet_upstream=not_used
+endpoint=local AP gateway HTTP endpoint
+transport=HTTP/1.0 single stream
+payload_bytes_per_round=67108864
+conversion=mbit_per_s=speed_Bps*8/1000000
+
+round=1 http=200 bytes=67108864 seconds=1.572737 speed_Bps=42670112 mbit_per_s=341.360896
+round=2 http=200 bytes=67108864 seconds=1.336161 speed_Bps=50225133 mbit_per_s=401.801064
+round=3 http=200 bytes=67108864 seconds=1.283140 speed_Bps=52300500 mbit_per_s=418.404000
+
+minimum_mbit_per_s=341.360896
+median_mbit_per_s=401.801064
+verdict=PASS_LOCAL_MFPR1_DATA_PATH_FAR_ABOVE_OLD_25_MBIT_PER_S_STATE

@@ -1,5 +1,7 @@
 # LineageOS Gerrit submission notes
 
+[Evidence index](evidence/README.md) | [Maintainer report](MAINTAINER_REPORT.md)
+
 ## Images
 
 LineageOS Gerrit does not provide a useful inline-image or image-attachment
