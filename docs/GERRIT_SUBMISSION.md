@@ -14,9 +14,9 @@ Keep numeric, reproducible results in the commit message's `Test:` lines. Put
 screenshots in this public repository and link to the evidence page from a
 top-level Gerrit comment. Do not add PNG files to the qcacld kernel change.
 
-Recommended stable evidence link after release:
+Recommended commit-pinned evidence link:
 
-<https://github.com/noahhhi/coral-wifi-pmf-fix/blob/v1.0.0-preview1/docs/evidence/README.md>
+<https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a25817e6cb4b6138db5028868dce72be8a9b680c/docs/evidence/README.md>
 
 For the final review comment, prefer a link pinned to the repository's 40-hex
 commit rather than a moving branch.
@@ -51,7 +51,7 @@ No Gerrit upload has been performed by this project.
 Public reproduction, test matrix, physical MFPR=1 evidence and the
 privacy-sanitized Fast.com screenshots are available here:
 
-https://github.com/noahhhi/coral-wifi-pmf-fix/blob/v1.0.0-preview1/docs/evidence/README.md
+https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a25817e6cb4b6138db5028868dce72be8a9b680c/docs/evidence/README.md
 
 The screenshots are illustrative. The causal evidence is the same-endpoint
 optional-PMF A-B-A and the physical MFPR=1 regression test in the commit's
