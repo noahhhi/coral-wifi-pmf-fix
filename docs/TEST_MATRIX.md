@@ -63,5 +63,8 @@ details and have all metadata removed.
 - Optional-PMF roaming and roam-offload transitions.
 - Other Pixel models, kernels or vendor module identities.
 - KernelSU/APatch packaging.
-- IPv6-specific throughput, multi-client airtime and injected management-frame
-  robustness testing.
+- Native global IPv6 SoftAP throughput remains unvalidated. A follow-up proved
+  working IPv6 on the Windows wired uplink but no RA or usable IPv6 data plane
+  on its Mobile Hotspot; the Mac lacked an independent wired upstream. See the
+  [sanitized follow-up](evidence/ipv6-softap-followup-summary.txt).
+- Multi-client airtime and injected management-frame robustness testing.

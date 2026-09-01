@@ -1,0 +1,50 @@
+Evidence type: privacy-sanitized IPv6 environment follow-up
+Date: 2026-09-01
+Device: Pixel 4 XL (coral)
+
+Windows wired IPv6 baseline:
+- non-link-local IPv6 address present: yes
+- IPv6 default route present: yes
+- direct numeric IPv6 HTTPS: HTTP 200
+
+Windows WPA3-only 5 GHz Mobile Hotspot client path:
+- Coral link-local IPv6 address: present
+- Coral global IPv6 address: absent
+- Router Advertisement route: absent
+- IPv6 default route: absent
+- Windows hotspot-interface IPv6 forwarding: disabled
+- Windows hotspot-interface IPv6 advertising: disabled
+- bidirectional native NDP/ICMPv6: failed
+- bidirectional static-neighbor ICMPv6 control: failed
+- Windows-to-Coral static-neighbor IPv6 TCP connect: unreachable host
+
+Interpretation:
+- the Windows wired uplink had usable IPv6
+- this Windows Mobile Hotspot implementation did not provide a usable IPv6
+  client data plane; the failure was not limited to prefix delegation or NDP
+- no IPv6 SoftAP success is claimed
+- this is a host/hotspot capability boundary, not evidence of a PMF-driver
+  regression
+
+Router Wi-Fi control:
+- Coral received global IPv6 addresses and an RA-derived default route
+- direct and DNS IPv6 HTTPS still timed out when bound to wlan0
+- stopping Surfboard removed tun0 but did not change the timeout
+- Surfboard and tun0 were restored immediately after the control
+
+Mac fallback boundary:
+- no independent active wired upstream was present
+- the configured USB Ethernet service had no present interface
+- unsupported same-radio Wi-Fi-to-Wi-Fi sharing was not attempted
+- a real Mac SoftAP IPv6 test requires an Ethernet dock or another independent
+  IPv6-capable upstream
+
+Cleanup:
+- Windows hotspot off; persistent authentication/band restored
+- temporary static neighbors and scripts removed
+- Coral test networks removed; home Wi-Fi and Surfboard restored
+- no reboot or shutdown performed
+
+Privacy boundary:
+- no Wi-Fi credential, SSID, BSSID, MAC address, public client IPv6 address or
+  device serial is included
