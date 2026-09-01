@@ -52,6 +52,12 @@ The patch does not:
 - change self RSN capabilities sent to roam offload;
 - claim optional-PMF roaming/RSO validation.
 
+Although the tested device is coral, these three conditions are ordinary
+qcacld 3.0 source logic rather than a coral device overlay or SSID workaround.
+Maintainers of other devices with sufficiently similar qcacld trees can adapt
+and compile the source change for their own kernel. That source-level scope is
+separate from the binary compatibility of the coral-tested Magisk payload.
+
 ## Why both peers are required
 
 An earlier Google qcacld change used station MFPC alone. Lineage later reverted
@@ -90,30 +96,74 @@ regression boundary.
 
 ## Build and source status
 
-- Device-tested kernel source baseline:
-  `a8083f0fd30e62c1a765826cd973b73c093b8601`.
+- Device-matching runtime source baseline:
+  `9a2ea17c379a62b4044efee9de9a14143d9bbcfa` plus the same three functional
+  hunks. This is the source lineage of the object loaded and
+  throughput-tested on coral.
+- Review-build baseline:
+  `a8083f0fd30e62c1a765826cd973b73c093b8601`. Its `wlan.ko` build succeeded,
+  but that object was not loaded on a device.
 - Current LineageOS 23.2 candidate baseline:
   `d5e735b330888123bac951d8305edc8f6828bb17`.
-- Both target blobs are byte-identical between those baselines.
+- Both target blobs are byte-identical across those baselines.
 - Stable patch-id: `f8771d3956576297d8dea872e27b16d96fde8272`.
 - Functional diff checkpatch: 0 errors, 0 warnings; inherited qcacld CamelCase
   checks only.
-- The exact `d5e735b3` full tree has not yet been rebuilt or booted.
+- The exact `d5e735b3` tree passes a clean standalone kernel build and the
+  LineageOS `lineage_coral-userdebug` product `m kernel` path. A complete
+  product build and a four-partition `system`/`product`/`system_ext`/`vendor`
+  DSU archive also pass build, AVB-parse and ZIP-integrity checks. The product
+  kernel SHA-256 is
+  `e11ce655811b1b666db87dcddfd5b12ea42d6937e4f99937a2f1b2b227cbf2f1`;
+  its packaged vendor `wlan.ko` SHA-256 is
+  `3ef337a397d538c962b4743e72c1697f7e258e83f8b1618b98ae71708aa1b1d2`
+  with GNU Build ID `070f865e98cf31175505db8e486e615ab0a0a3d7`.
+- The matching `boot-debug.img` embeds that exact product kernel. Its SHA-256
+  is `f802094ed048e0b248c2feabe41e7a9cc65c6e5b5a8300e86a55bc570a9f19e2`;
+  the four-partition DSU ZIP SHA-256 is
+  `5395e5f91feb9c336a528e935ee1803942c20e162478a0ab12d4812b6f74ab27`.
+- That exact `d5e735b3` kernel/module pair was booted on coral as a single-boot
+  DSU with root adbd. Runtime checks matched the packaged vendor-module hash,
+  vermagic and GNU Build ID above.
+- On a Windows WPA3-only 5 GHz SoftAP with a fresh physical
+  `MFPC=1, MFPR=1` beacon, four-stream coral-to-Windows TCP measured
+  `475.973 / 499.109 / 460.620 Mbit/s` with zero retransmits. The unchanged
+  official 3-round x 8-stream WAN regression test measured
+  `220.994 / 293.040 / 269.815 Mbit/s` and passed its floor, BSSID/MFPR/path,
+  thermal and WLAN-critical-log gates.
+- Three Wi-Fi off/on reconnect cycles all reassociated in 4 seconds and passed
+  a fresh MFPR gate. A 2.4 GHz WPA3-only cross-band check overlapped the
+  restored formal-system A/B control and showed no sustained DSU regression.
+  See the
+  [sanitized Windows runtime summary](evidence/windows-softap-v1.1-runtime-summary.txt).
 
-This distinction is intentional: clean application to unchanged target blobs
-supports review, but it is not represented as a complete build/boot result for
-the newer repository head.
+This distinction remains intentional: the historical 9a2ea17c Magisk payload
+and the newer d5e735b3 source-head DSU are separate runtime baselines. The
+former validates the packaged in-place module path; the latter now validates
+clean application, all build paths, exact boot/load identity and runtime Wi-Fi
+behavior for the current source head.
 
 ## Module preview
 
 The GitHub Release packages the already device-tested object, not an untested
-`d5e735b3` rebuild. It activates only when the device, kernel release, exact
-vendor module hash, payload hashes and vermagic match. It includes the exact
-stock object, immediate same-boot fallback and a next-boot pending guard.
+`d5e735b3` rebuild. The public support scope remains Pixel 4 XL (`coral`), but
+v1.1 does not gate on codename, ROM name/version or Android Build ID. A profile
+is eligible on the same exact `uname -r`; activation then requires vendor,
+captured-stock and patched vermagic to agree, the patched payload hash to match,
+and the loaded module GNU Build ID to match. The reference vendor hash records
+the verified coral baseline and is a warning rather than a blocker.
+
+The v1.1 ZIP distributes only the patched object. During booted-Android Magisk
+installation it captures and verifies the device's current vendor object in
+the private module directory. If patched loading fails, early boot tries that
+device-local stock copy and then the current vendor path. The next-boot pending
+guard remains. v1.1 retains the v1.0 internal ID for an in-place upgrade; the
+v1.0 Release and its original artifacts remain immutable history.
 
 The module is a hobbyist preview, not the desired long-term fix. Upstreaming the
 source patch and rebuilding the normal LineageOS kernel is the maintainable
-solution.
+solution. The prebuilt payload has only been loaded and throughput-tested on
+coral with its named kernel release and is not presented as a universal binary.
 
 ## Field reports
 

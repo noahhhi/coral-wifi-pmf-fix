@@ -29,6 +29,14 @@ transports and are regression checks, not a cross-row radio benchmark. A
 separate Fast.com run reached 710 Mbit/s after the fix; that screenshot is
 illustrative and is not the causal proof.
 
+The v1.1 candidate also passed a wired-upstream Windows WPA3-only SoftAP test.
+The Magisk profile reached 484.5 / 488.0 / 487.1 Mbit/s from coral to Windows
+with zero TCP retransmits. The exact `d5e735b3` LineageOS DSU reached
+476.0 / 499.1 / 460.6 Mbit/s locally and passed the official three-round,
+eight-stream IPv4 WAN floor at 220.994 / 293.040 / 269.815 Mbit/s. Every fresh
+beacon gate reported MFPC=1/MFPR=1; see the
+[sanitized Windows runtime summary](docs/evidence/windows-softap-v1.1-runtime-summary.txt).
+
 | User-provided pre-fix Fast.com | User-provided post-fix Fast.com |
 |---|---|
 | ![Fast.com before fix: 27 Mbps](docs/evidence/fast-before-27mbps.png) | ![Fast.com after fix: 710 Mbps](docs/evidence/fast-after-710mbps.png) |
@@ -54,20 +62,30 @@ Release. See also the [maintainer report](docs/MAINTAINER_REPORT.md) and
 
 ## Magisk preview module
 
-The Release asset is a technical preview for the exact tested kernel/module
-identity. It checks all of the following at every boot before replacing the
-loaded driver:
+The v1.1 Release asset is a Magisk-only technical preview for Pixel 4 XL
+(`coral`). It keeps the v1.0 internal module ID, so installing v1.1 upgrades the
+old preview in place instead of leaving two modules that both replace
+`wlan.ko`.
 
-- device is `coral`;
-- kernel release exactly matches the tested build;
-- `/vendor/lib/modules/wlan.ko` has the tested SHA-256;
-- patched and stock fallback payloads have the published SHA-256 values;
-- patched module vermagic exactly matches.
+There is no device-codename, ROM-name/version or Android Build-ID gate. A
+profile first becomes eligible when its exact `uname -r` matches, allowing the
+same kernel build to use the same payload without a marketing-device
+whitelist. Before replacing the loaded driver, the module also requires the
+vendor, locally captured stock and patched objects to share the profile's
+vermagic; it verifies the patched payload SHA-256 and the GNU Build ID of the
+module actually loaded. The reference vendor SHA-256 records the tested coral
+baseline and produces a warning when it differs; it is not an activation gate.
 
-A mismatch disables the module without unloading Wi-Fi. A failed patched
-module load immediately attempts the included stock payload and then the vendor
-module. A pending marker disables the module on the next boot if Android never
-completed the preceding boot validation.
+The Release ZIP contains the patched `wlan.pmf.ko` only. While Android is
+booted, the installer copies the device's current vendor `wlan.ko` into
+Magisk's private module directory and verifies the copy before committing that
+local fallback. It does not publish or overwrite the stock object.
+
+A hard-gate mismatch aborts installation or disables the module before stock
+Wi-Fi is unloaded. A failed patched-module load immediately attempts the
+device-captured stock object and then the current vendor module. A pending
+marker disables the module on the next boot if Android never completed the
+preceding boot validation.
 
 Read [INSTALL.md](docs/INSTALL.md) and [ROLLBACK.md](docs/ROLLBACK.md) before
 installing. The ZIP is tested with Magisk only; KernelSU and APatch are not
@@ -78,18 +96,28 @@ claimed.
 The three-hunk diff applies cleanly to
 `LineageOS/android_kernel_google_msm-4.14` `lineage-23.2` at
 `d5e735b330888123bac951d8305edc8f6828bb17`. Its target blobs are identical to
-the built and device-tested baseline. The exact `d5e735b3` tree has not yet
-been rebuilt and booted, so the Gerrit material remains a review candidate.
+both the build-only `a8083f0f` review baseline and the device-matching
+`9a2ea17c379a62b4044efee9de9a14143d9bbcfa` runtime baseline. The exact
+`d5e735b3` tree now passes both a clean standalone kernel build and the
+LineageOS `lineage_coral-userdebug` product `m kernel` build. A complete product
+build and a four-partition `system`/`product`/`system_ext`/`vendor` DSU archive
+also pass build, AVB-parse and archive-integrity checks with the same packaged
+kernel/module identities. The resulting kernel/module pair was then booted on
+coral as a single-boot DSU with root adbd. Its vendor module hash, vermagic and
+loaded GNU Build ID matched; WPA3-SAE Required, local throughput, three
+reconnects, 2.4 GHz cross-band coverage and the official IPv4 WAN regression
+floor passed. The Gerrit material remains a review candidate because no public
+upload is performed by this repository.
+
+The source change is only three qcacld conditions and is not inherently tied
+to `coral`. Maintainers of other devices using a sufficiently similar qcacld
+3.0 tree can review, adapt and compile the source patch for their own kernel.
+The prebuilt Magisk payload remains a coral-tested binary for the named kernel
+release and must not be described as a universal binary merely because the
+source change is portable.
 
 No Gerrit upload is performed by this repository. See
 [GERRIT_SUBMISSION.md](docs/GERRIT_SUBMISSION.md).
-
-## Scope
-
-This project is intentionally independent from the experimental mixed HDR/SDR
-display work on the same phone. Display framework, SurfaceFlinger, HWC,
-kernel/DTBO and panel changes have different failure modes and release gates;
-they are not bundled here.
 
 ## License and binaries
 

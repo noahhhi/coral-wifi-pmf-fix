@@ -22,10 +22,11 @@ benchmarks.
 | Is the fixed optional-PMF path still stuck near 25? | Eight-stream WAN: `240.35 / 210.36 / 259.91` | The fixed floor is absent; not a Wi-Fi ceiling test | [Archived report summary](patched-optional-pmf-wan-summary.txt), [matrix](../TEST_MATRIX.md#controlled-results) |
 | Did the patch regress a non-MFPC WPA2 AP? | 64 MiB single-stream LAN: `192.45 / 302.86 / 290.06` | No legacy false-branch regression was observed | [Sanitized measurement excerpt](legacy-mfpc0-local-throughput.txt), [CSV](throughput-results.csv) |
 | Does real PMF Required still work? | 64 MiB single-stream LAN: `341.361 / 401.801 / 418.404` | Physical `MFPC=1, MFPR=1` association and data-path pass | [Fresh beacon excerpt](mfpr1-beacon.txt), [sanitized measurement excerpt](mfpr1-local-throughput.txt) |
+| Does v1.1 work on a Windows WPA3-only SoftAP? | Magisk: `484.494 / 488.001 / 487.149`; exact DSU: `475.973 / 499.109 / 460.620` | Physical MFPR1, zero-retransmit local TCP and exact source-head runtime pass | [Sanitized Windows runtime summary](windows-softap-v1.1-runtime-summary.txt), [matrix](../TEST_MATRIX.md#controlled-results) |
 | Is the impact visible in an ordinary browser test? | Fast.com: `27` before and `710` after | User-visible illustration only; separate sessions | [Screenshots and limits](#fastcom-illustration) |
 | Did other LineageOS users report related symptoms? | Roughly `10-13` down while peers reached much higher rates, plus AP-specific failures | Independent field symptoms, not PMF causation | [XDA review with counterevidence](../XDA_FIELD_REPORTS.md) |
 | What changed in the driver? | Three conditions in two qcacld files | Reviewable root-cause repair | [Maintainer report](../MAINTAINER_REPORT.md), [minimal diff](../../patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff) |
-| How is it proposed and packaged? | Gerrit draft plus fail-closed Magisk preview | Review and hobbyist validation path | [Gerrit notes](../GERRIT_SUBMISSION.md), [commit-message draft](../../patches/GERRIT_COMMIT_MESSAGE.txt), [Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.0.0-preview1) |
+| How is it proposed and packaged? | Gerrit draft plus fail-closed Magisk preview | Review and hobbyist validation path | [Gerrit notes](../GERRIT_SUBMISSION.md), [commit-message draft](../../patches/GERRIT_COMMIT_MESSAGE.txt), [v1.1 Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.1.0-preview1) |
 
 ## Controlled Wi-Fi and local-script evidence
 
@@ -51,6 +52,12 @@ Mbit/s = speed_Bps * 8 / 1,000,000
 The patched optional-PMF WAN artifact retained only round-level results. Its
 [public file](patched-optional-pmf-wan-summary.txt) is therefore labelled an
 archived summary, not a raw per-stream transcript.
+
+The [Windows SoftAP runtime summary](windows-softap-v1.1-runtime-summary.txt)
+adds privacy-sanitized v1.1 results for both the packaged Magisk profile and
+the exact current-source LineageOS DSU. It includes 5 GHz bidirectional TCP,
+the official DSU WAN regression floor, repeated reconnect gates and 2.4 GHz
+cross-band checks. Network credentials and endpoint identifiers are omitted.
 
 ## Physical PMF Required gate
 
@@ -109,7 +116,8 @@ evidence, so they only corroborate the existence of similar field symptoms.
 - [Minimal LineageOS qcacld patch](../../patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff)
 - [Prepared Gerrit commit message](../../patches/GERRIT_COMMIT_MESSAGE.txt)
 - [Gerrit submission notes](../GERRIT_SUBMISSION.md)
-- [Preview Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.0.0-preview1)
+- [Current v1.1 Preview Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.1.0-preview1)
+- [Immutable v1.0 Preview Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.0.0-preview1)
 - [Release checksums](../../SHA256SUMS) and [verification script](../../scripts/verify-release.sh)
 - [Evidence-file checksums](SHA256SUMS)
 

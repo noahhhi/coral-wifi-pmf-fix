@@ -1,4 +1,4 @@
-# v1.0.0-preview1
+# v1.1.0-preview1
 
 Technical preview of the Pixel 4 XL (`coral`) LineageOS 23.2 optional-PMF
 qcacld fix.
@@ -21,23 +21,67 @@ and RSN IE length.
 - Fresh associated beacon reported `MFP-required MFP-capable (0x00cc)`.
 - Observed 802.11ac link rate reached 866 Mbit/s; a separate Fast.com run
   reached 710 Mbit/s.
+- Windows WPA3-only SoftAP, Magisk profile, four-stream 5 GHz TCP:
+  `484.5 / 488.0 / 487.1 Mbit/s` with zero retransmits.
+- Exact `d5e735b3` LineageOS DSU, four-stream 5 GHz TCP:
+  `476.0 / 499.1 / 460.6 Mbit/s` with zero retransmits.
+- Exact DSU official IPv4 WAN regression floor, 3 rounds x 8 streams:
+  `220.994 / 293.040 / 269.815 Mbit/s`; stable BSSID/MFPR/network path,
+  Thermal Status 0 and no new WLAN critical line.
+- Exact DSU Wi-Fi reconnect plus fresh MFPR gate: 3/3; Magisk and DSU 2.4 GHz
+  WPA3-SAE Required gates also passed.
 
 Different rows use different transports; see the test matrix before comparing
 them.
 
-The [public evidence index](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a25817e6cb4b6138db5028868dce72be8a9b680c/docs/evidence/README.md)
+The [public evidence index](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/v1.1.0-preview1/docs/evidence/README.md)
 hyperlinks each numeric result to its sanitized measurement excerpt or
 explicitly labelled archived summary, and also connects the Fast.com
 screenshots, physical beacon, XDA field reports and counterevidence. See the
-[test matrix](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a25817e6cb4b6138db5028868dce72be8a9b680c/docs/TEST_MATRIX.md)
+[test matrix](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/v1.1.0-preview1/docs/TEST_MATRIX.md)
 for the interpretation rules.
+
+The privacy-sanitized
+[Windows runtime summary](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/v1.1.0-preview1/docs/evidence/windows-softap-v1.1-runtime-summary.txt)
+records the v1.1 Magisk and exact-DSU results without network credentials or
+client identifiers.
 
 ## Compatibility
 
-The ZIP is Magisk-only and intentionally fail-closed. It will activate only on
-`coral` with the exact tested kernel release, vendor `wlan.ko` SHA-256 and
-payload/vermagic identity. It does not claim compatibility with arbitrary
-LineageOS builds, KernelSU or APatch.
+The ZIP is Magisk-only and intended for Pixel 4 XL (`coral`). Its prebuilt
+payload has been tested only on coral with the kernel release named by the
+included profile; it is not a universal qcacld binary.
 
-Do not flash this ZIP to another device or force it past the compatibility
-gate. Read the install and rollback documents first.
+v1.1 has no device-codename, ROM-name/version or Android Build-ID gate. A
+profile can be selected when exact `uname -r` matches, so the same kernel build
+can install and use the payload without a marketing-device whitelist. Hard
+activation checks still require the vendor, captured-stock and patched objects
+to share the expected vermagic, the patched object to match its published
+SHA-256, and the loaded module to match its expected GNU Build ID. The
+reference vendor SHA-256 identifies the tested coral baseline and generates a
+warning when different; it does not block installation or loading.
+
+## Stock fallback and upgrade
+
+The v1.1 ZIP distributes only the patched `wlan.pmf.ko`. It does not contain a
+stock module. Install it from Magisk while Android is booted: the installer
+copies the current vendor `wlan.ko` into Magisk's private module directory,
+verifies the source and copy, and atomically commits that device-local fallback
+without writing the vendor partition.
+
+If patched loading fails, early boot first tries the captured stock object and
+then the current vendor path. The pending-boot guard remains in place. v1.1
+also retains the v1.0 internal module ID, so it upgrades v1.0 in place instead
+of leaving two Wi-Fi replacement modules active. The v1.0 Release and assets
+remain immutable historical material.
+
+## Source portability
+
+The functional fix is a three-hunk qcacld 3.0 source change. Maintainers of
+other devices with sufficiently similar qcacld trees can review, adapt and
+compile it for their own kernel. Source-level portability does not make this
+coral-tested prebuilt `wlan.ko` portable to arbitrary devices.
+
+Do not force the prebuilt payload past its hard compatibility gates. KernelSU,
+APatch and recovery-mode installation are not claimed. Read the install and
+rollback documents first.

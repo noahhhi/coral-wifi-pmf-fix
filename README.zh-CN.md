@@ -21,15 +21,42 @@ MFPC 时，使用一致的管理帧加密、BIP 和 RSN IE 长度状态。
 Fast.com 修复后截图显示 710 Mbit/s，但它只是直观补充，不代替同
 端点 A-B-A 和物理 `MFPR=1` beacon 的因果证据。
 
+v1.1 候选版还通过了 Windows 有线上游、WPA3-only SoftAP 实机验证。
+Magisk profile 从 coral 到 Windows 的三轮四流 TCP 为
+`484.5 / 488.0 / 487.1 Mbit/s`，全部 0 重传；精确 `d5e735b3`
+LineageOS DSU 的局域网为 `476.0 / 499.1 / 460.6 Mbit/s`，官方
+3 轮 x 8 流 IPv4 公网回归线为
+`220.994 / 293.040 / 269.815 Mbit/s`。每次新鲜信标闸门均为
+`MFPC=1, MFPR=1`。
+
 [公开证据总索引](docs/evidence/README.md) 已把 Fast.com 截图、同端点
 A-B-A、脱敏本地脚本输出、物理 `MFPR=1` beacon、XDA 反馈、反例、源码
 补丁和 Release 逐项互链。不同传输协议的结果不会被当作横向性能排名。
 
-公开模块是 Magisk 技术预览版，会严格校验设备、内核 release、原厂
-`wlan.ko` 哈希、载荷哈希和 vermagic；任一不匹配都会 fail closed。
-安装前请阅读 [INSTALL.md](docs/INSTALL.md) 和
-[ROLLBACK.md](docs/ROLLBACK.md)。
+公开模块仍面向 Pixel 4 XL (`coral`)，但 v1.1 不再用机型代号、
+ROM 名称/版本或 Android Build ID 作为安装闸门。某个 profile 的精确
+`uname -r` 一致后，同一内核版本就可以继续安装和使用该载荷；
+真正替换驱动前还会确认 vendor、手机本地捕获的 stock 和补丁载荷
+的 vermagic 一致，核对补丁载荷哈希，并在加载后核对 GNU Build ID。
+reference vendor SHA-256 只记录已验证的 coral 基线，不同时只警告，
+不阻止安装或加载。
 
-HDR/SDR 混合显示改造不会合并到本仓库或同一 Release：它涉及
-framework、SurfaceFlinger、HWC、内核/DTBO 与面板标定，风险和兼容
-门槛与 Wi-Fi 驱动修复完全不同。
+v1.1 ZIP 只分发已打补丁的 `wlan.pmf.ko`，不携带原厂
+`wlan.stock.ko`。必须在 Android 已启动时由 Magisk 安装；安装器会从
+当前手机只读 vendor 路径捕获、校验并保存 stock 回退副本，不会
+写入 vendor 分区。补丁载荷加载失败时，会先尝试手机本地捕获的
+stock，再尝试当前 vendor 对象。
+
+v1.1 保留 v1.0 的内部模块 ID `coral_wifi_pmf_driver_fix`，因此是原位
+升级，不会与旧版同时接管 `wlan.ko`。安装前请阅读
+[INSTALL.md](docs/INSTALL.md) 和 [ROLLBACK.md](docs/ROLLBACK.md)。
+
+源码修复只有 qcacld 3.0 的三处条件修改；其他使用相似 qcacld
+树的机型维护者可以自行审核、适配并为本机内核编译。这种源码
+可迁移性不代表 coral 预编译 `wlan.ko` 是通用二进制文件。
+
+精确 `d5e735b3` 源码已通过独立内核、LineageOS 产品 `m kernel`、
+完整产品构建和四分区 DSU 的构建/AVB/压缩包完整性检查。
+该新内核/`wlan.ko` 组合和 DSU 已在 coral 上以 single-boot
+方式完成实机启动；内核、vendor WLAN 哈希/vermagic、加载 Build ID、
+WPA3-SAE Required、局域网、三次重连、2.4 GHz 和严格公网闸门均通过。

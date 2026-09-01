@@ -1,3 +1,12 @@
 .DS_Store
 dist/
-module/template/payload/*.ko
+module/profiles/*/*.ko
+module/template/profiles/*/*.ko
+
+# Local AI-agent instructions and workspace state are not release inputs.
+**/[Aa][Gg][Ee][Nn][Tt].[Mm][Dd]
+**/[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+**/[Cc][Ll][Aa][Uu][Dd][Ee].[Mm][Dd]
+**/[Gg][Ee][Mm][Ii][Nn][Ii].[Mm][Dd]
+**/.codex/
+**/.claude/

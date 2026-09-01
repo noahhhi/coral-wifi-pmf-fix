@@ -1,0 +1,54 @@
+Evidence type: privacy-sanitized runtime summary
+Date: 2026-09-01
+Device: Pixel 4 XL (coral)
+Host: Windows 11 wired-upstream SoftAP
+
+Physical gate:
+- WPA3-SAE only
+- fresh associated beacon: MFP-required MFP-capable (0x00c0)
+- MFPC=1, MFPR=1
+- 5 GHz, channel 149, 80 MHz
+- observed negotiated rate: 866 Mbit/s
+
+Magisk v1.1 profile, four-stream 5 GHz TCP, three 10-second rounds:
+- coral to Windows: 484.5 / 488.0 / 487.1 Mbit/s
+- TCP retransmits: 0 / 0 / 0
+- Windows to coral: 347.6 / 358.1 / 330.0 Mbit/s
+- initial, post-load, reconnect and post-stress fresh MFPR gates: pass
+
+Exact d5e735b3 LineageOS DSU identity:
+- LineageOS: 23.2-20260831-UNOFFICIAL-coral
+- kernel: 4.14.357-openela-gd5e735b33088-dirty
+- vendor wlan.ko SHA-256:
+  3ef337a397d538c962b4743e72c1697f7e258e83f8b1618b98ae71708aa1b1d2
+- loaded WLAN GNU Build ID:
+  070f865e98cf31175505db8e486e615ab0a0a3d7
+
+LineageOS DSU, four-stream 5 GHz TCP, three 10-second rounds:
+- coral to Windows: 476.0 / 499.1 / 460.6 Mbit/s
+- TCP retransmits: 0 / 0 / 0
+- Windows to coral: 350.6 / 350.2 / 348.2 Mbit/s
+
+LineageOS DSU official IPv4 WAN regression-floor test:
+- streams per round: 8 / 8 / 8
+- aggregate rate: 220.994 / 293.040 / 269.815 Mbit/s
+- BSSID stable: yes
+- MFPR stable: yes
+- Android network path stable and VALIDATED: yes
+- Thermal Status before/after: 0 / 0
+- new WLAN critical/fatal/assert/recovery lines: 0
+- verdict: PASS_MFPR1_REGRESSION_FLOOR
+
+Reconnect and cross-band coverage:
+- DSU Wi-Fi off/on cycles: 3 / 3 re-associated and revalidated
+- fresh MFPR gate after every DSU reconnect: 3 / 3 pass
+- 2.4 GHz WPA3-SAE Required fresh gates: Magisk and DSU pass
+- 2.4 GHz four-stream ranges overlapped after rate adaptation; no sustained
+  DSU-only regression was observed
+
+Boundaries:
+- IPv4-only Windows DHCP/NAT test path; no IPv6 claim
+- single client; no multi-client fairness claim
+- no monitor/injection support, so no forged deauthentication test
+- WAN rates are a regression floor, not a Wi-Fi ceiling or ISP benchmark
+- all temporary Windows NAT/firewall/DHCP/process state was removed afterward

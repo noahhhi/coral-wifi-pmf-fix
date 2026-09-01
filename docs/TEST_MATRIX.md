@@ -22,6 +22,9 @@
 | P1 | patched | transition BSS | 1 | 0 | 8-stream WAN | 240.35 / 210.36 / 259.91 | fixed floor absent | [Archived summary](evidence/patched-optional-pmf-wan-summary.txt) |
 | P2 | patched | legacy WPA2 | 0 | 0 | 64 MiB LAN | 192.45 / 302.86 / 290.06 | no legacy regression observed | [Local excerpt](evidence/legacy-mfpc0-local-throughput.txt) |
 | P3 | patched | WPA3-SAE Required | 1 | 1 | 64 MiB LAN | 341.361 / 401.801 / 418.404 | physical Required pass | [Beacon](evidence/mfpr1-beacon.txt), [local excerpt](evidence/mfpr1-local-throughput.txt) |
+| P4 | v1.1 Magisk profile | Windows WPA3-only SoftAP, 5 GHz | 1 | 1 | four-stream LAN, coral to Windows | 484.494 / 488.001 / 487.149 | 0 TCP retransmits; fresh gate pass | [Windows runtime summary](evidence/windows-softap-v1.1-runtime-summary.txt) |
+| P5 | exact `d5e735b3` DSU | Windows WPA3-only SoftAP, 5 GHz | 1 | 1 | four-stream LAN, coral to Windows | 475.973 / 499.109 / 460.620 | exact kernel/module runtime pass | [Windows runtime summary](evidence/windows-softap-v1.1-runtime-summary.txt) |
+| P6 | exact `d5e735b3` DSU | Windows WPA3-only SoftAP, 5 GHz | 1 | 1 | 3 rounds x 8-stream IPv4 WAN | 220.994 / 293.040 / 269.815 | official regression floor pass | [Windows runtime summary](evidence/windows-softap-v1.1-runtime-summary.txt) |
 
 ## Physical MFPR=1 gate
 
@@ -35,6 +38,19 @@
 The public beacon excerpt is intentionally sanitized in
 [`evidence/mfpr1-beacon.txt`](evidence/mfpr1-beacon.txt).
 
+## Build and runtime gates for the current source head
+
+- Exact `d5e735b3` standalone kernel build: pass.
+- `lineage_coral-userdebug` product `m kernel`: pass.
+- Complete product build and four-partition DSU packaging: pass.
+- AVB parsing for `system`, `product`, `system_ext` and `vendor`: pass.
+- `boot-debug.img` embeds the exact product kernel: pass.
+- Single-boot DSU device boot with root adbd: pass.
+- Exact runtime vendor `wlan.ko` hash, vermagic and loaded Build ID: pass.
+- Physical 5 GHz WPA3-SAE Required association and fresh MFPR gate: pass.
+- Local bidirectional TCP, official WAN floor, three reconnect cycles and
+  2.4 GHz cross-band regression checks: pass.
+
 ## Fast.com screenshots
 
 The user supplied separate pre-fix and post-fix screenshots showing 27 and
@@ -47,4 +63,5 @@ details and have all metadata removed.
 - Optional-PMF roaming and roam-offload transitions.
 - Other Pixel models, kernels or vendor module identities.
 - KernelSU/APatch packaging.
-- A complete rebuild and boot of the exact `d5e735b3` repository head.
+- IPv6-specific throughput, multi-client airtime and injected management-frame
+  robustness testing.
