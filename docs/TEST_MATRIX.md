@@ -25,6 +25,7 @@
 | P4 | v1.1 Magisk profile | Windows WPA3-only SoftAP, 5 GHz | 1 | 1 | four-stream LAN, coral to Windows | 484.494 / 488.001 / 487.149 | 0 TCP retransmits; fresh gate pass | [Windows runtime summary](evidence/windows-softap-v1.1-runtime-summary.txt) |
 | P5 | exact `d5e735b3` DSU | Windows WPA3-only SoftAP, 5 GHz | 1 | 1 | four-stream LAN, coral to Windows | 475.973 / 499.109 / 460.620 | exact kernel/module runtime pass | [Windows runtime summary](evidence/windows-softap-v1.1-runtime-summary.txt) |
 | P6 | exact `d5e735b3` DSU | Windows WPA3-only SoftAP, 5 GHz | 1 | 1 | 3 rounds x 8-stream IPv4 WAN | 220.994 / 293.040 / 269.815 | official regression floor pass | [Windows runtime summary](evidence/windows-softap-v1.1-runtime-summary.txt) |
+| P7 | v1.1 Magisk profile | macOS project HostAP, 5 GHz | 1 | 1 | matched 3-source IPv4/IPv6 WAN | IPv4: 7.310 / 5.312 / 5.389; IPv6: 6.916 / 6.189 / 6.751 | 18/18 exact-byte streams; bounded custom dual-stack path | [IPv6 follow-up](evidence/ipv6-softap-followup-summary.txt) |
 
 ## Physical MFPR=1 gate
 
@@ -63,8 +64,9 @@ details and have all metadata removed.
 - Optional-PMF roaming and roam-offload transitions.
 - Other Pixel models, kernels or vendor module identities.
 - KernelSU/APatch packaging.
-- Native global IPv6 SoftAP throughput remains unvalidated. A follow-up proved
-  working IPv6 on the Windows wired uplink but no RA or usable IPv6 data plane
-  on its Mobile Hotspot; the Mac lacked an independent wired upstream. See the
-  [sanitized follow-up](evidence/ipv6-softap-followup-summary.txt).
+- Native general-purpose IPv6 SoftAP support remains unvalidated. Windows
+  Mobile Hotspot still provided no usable IPv6 client path. The audited macOS
+  project HostAP passed a bounded ULA/NAT66, unicast-RA and exact-client NDP
+  path, but arbitrary clients, multicast delivery and long-idle operation are
+  not claimed. See the [sanitized follow-up](evidence/ipv6-softap-followup-summary.txt).
 - Multi-client airtime and injected management-frame robustness testing.

@@ -23,7 +23,7 @@ benchmarks.
 | Did the patch regress a non-MFPC WPA2 AP? | 64 MiB single-stream LAN: `192.45 / 302.86 / 290.06` | No legacy false-branch regression was observed | [Sanitized measurement excerpt](legacy-mfpc0-local-throughput.txt), [CSV](throughput-results.csv) |
 | Does real PMF Required still work? | 64 MiB single-stream LAN: `341.361 / 401.801 / 418.404` | Physical `MFPC=1, MFPR=1` association and data-path pass | [Fresh beacon excerpt](mfpr1-beacon.txt), [sanitized measurement excerpt](mfpr1-local-throughput.txt) |
 | Does v1.1 work on a Windows WPA3-only SoftAP? | Magisk: `484.494 / 488.001 / 487.149`; exact DSU: `475.973 / 499.109 / 460.620` | Physical MFPR1, zero-retransmit local TCP and exact source-head runtime pass | [Sanitized Windows runtime summary](windows-softap-v1.1-runtime-summary.txt), [matrix](../TEST_MATRIX.md#controlled-results) |
-| Does the tested SoftAP provide IPv6? | Windows wired IPv6 HTTPS passed, but the hotspot supplied no RA/global/default route and failed static-neighbor IPv6 TCP | IPv6 remains unclaimed; the observed blocker is the host hotspot path, not the PMF patch | [Sanitized IPv6 follow-up](ipv6-softap-followup-summary.txt) |
+| Does the tested SoftAP provide IPv6? | Windows native hotspot failed; the audited macOS project HostAP passed matched IPv4/IPv6 exact-byte matrices through a bounded ULA/NAT66 extension | Dual stack is validated only for that project path; general native or long-idle support remains unclaimed | [Sanitized IPv6 follow-up](ipv6-softap-followup-summary.txt) |
 | Is the impact visible in an ordinary browser test? | Fast.com: `27` before and `710` after | User-visible illustration only; separate sessions | [Screenshots and limits](#fastcom-illustration) |
 | Did other LineageOS users report related symptoms? | Roughly `10-13` down while peers reached much higher rates, plus AP-specific failures | Independent field symptoms, not PMF causation | [XDA review with counterevidence](../XDA_FIELD_REPORTS.md) |
 | What changed in the driver? | Three conditions in two qcacld files | Reviewable root-cause repair | [Maintainer report](../MAINTAINER_REPORT.md), [minimal diff](../../patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff) |
@@ -60,12 +60,14 @@ the exact current-source LineageOS DSU. It includes 5 GHz bidirectional TCP,
 the official DSU WAN regression floor, repeated reconnect gates and 2.4 GHz
 cross-band checks. Network credentials and endpoint identifiers are omitted.
 
-The later [IPv6 SoftAP follow-up](ipv6-softap-followup-summary.txt) confirmed
-that the Windows wired uplink had working IPv6 while its Mobile Hotspot client
-path provided neither RA nor a usable link-local IPv6 data plane. The Mac had
-no independent active wired upstream, so a real Mac SoftAP fallback remains
-deferred until an Ethernet dock is connected. This is an explicit environment
-boundary, not an IPv6 pass or a PMF-driver regression.
+The later [IPv6 SoftAP follow-up](ipv6-softap-followup-summary.txt) preserves the
+Windows native-hotspot failure, then records a physical dual-stack pass on the
+audited macOS project HostAP. The latter required project-scoped ULA/NAT66,
+per-interface XNU router mode, unicast RA and exact-client temporary NDP because
+the private HostAP did not deliver IPv6 multicast. It passed matched exact-byte
+IPv4/IPv6 matrices and a short screen-off trial, but it is deliberately not
+presented as native, arbitrary-client or long-idle support. This is a host-path
+finding, not a change to the PMF patch.
 
 ## Physical PMF Required gate
 

@@ -1,50 +1,69 @@
-Evidence type: privacy-sanitized IPv6 environment follow-up
-Date: 2026-09-01
-Device: Pixel 4 XL (coral)
+Evidence type: privacy-sanitized IPv6 SoftAP environment follow-up
+Dates: 2026-09-01 through 2026-09-02
+Device class: Pixel 4 XL (coral)
 
-Windows wired IPv6 baseline:
-- non-link-local IPv6 address present: yes
-- IPv6 default route present: yes
-- direct numeric IPv6 HTTPS: HTTP 200
+Historical Windows host result:
+- the independent upstream had working numeric IPv6 HTTPS
+- the WPA3-only Mobile Hotspot supplied no client RA, non-link-local address or
+  IPv6 default route
+- bidirectional NDP/ICMPv6 and static-neighbor IPv6 TCP controls failed
+- no IPv6 success is claimed for that native hotspot implementation
 
-Windows WPA3-only 5 GHz Mobile Hotspot client path:
-- Coral link-local IPv6 address: present
-- Coral global IPv6 address: absent
-- Router Advertisement route: absent
-- IPv6 default route: absent
-- Windows hotspot-interface IPv6 forwarding: disabled
-- Windows hotspot-interface IPv6 advertising: disabled
-- bidirectional native NDP/ICMPv6: failed
-- bidirectional static-neighbor ICMPv6 control: failed
-- Windows-to-Coral static-neighbor IPv6 TCP connect: unreachable host
+Current macOS project HostAP result:
+- dynamic Android USB-tether/HoRNDIS upstream IPv4: pass
+- dynamic HoRNDIS IPv6 address, scoped default and interface-bound HTTPS: pass
+- associated beacon: fresh MFPC=1 and MFPR=1
+- station security/radio: WPA3-SAE Required, 5 GHz, 80 MHz
+- client IPv4 DHCP/default/HTTPS: pass
+- client IPv6 ULA SLAAC and kernel plus ConnectivityService default route: pass
+- client IPv6 TCP/TLS and exact-byte HTTP Range: pass
+
+Contemporaneous metered-upstream matrix:
+- method: three independent HTTPS mirrors, three parallel 8 MiB streams per
+  round, three rounds, exact HTTP 206 bytes and TLS verification required
+- IPv4 aggregate: 7.310 / 5.312 / 5.389 Mbit/s; 9/9 streams complete
+- IPv6 aggregate: 6.916 / 6.189 / 6.751 Mbit/s; 9/9 streams complete
+- interpretation: both families tracked the same upstream variation; no
+  IPv6-specific throughput loss was observed
+
+Custom HostAP IPv6 control-plane finding:
+- global macOS IPv6 forwarding alone did not set the Router bit in kernel
+  Neighbor Advertisements
+- the project helper set only the AP interface's XNU IPv6 Router Mode to
+  EXCLUSIVE; a controlled capture then showed the kernel Router bit
+- native rtadvd transmitted correct multicast RAs, but this private HostAP did
+  not deliver them to the client
+- the same HostAP also dropped multicast NDP needed for downstream replies
+- the bounded test path therefore used a project-scoped ULA/NAT66 anchor,
+  unicast RA to the exact associated client, and temporary NDP entries for that
+  client's current privacy addresses
+
+Short screen-off stability:
+- 12/12 samples over three minutes retained the exact test association,
+  IPv4/IPv6 defaults, two client ULAs, Android VALIDATED state, dual-stack
+  HTTPS and Thermal Status 0
+- USB ADB prevents a true deep-standby claim
+- finite unicast-RA lifetime, arbitrary clients, multicast service discovery,
+  address changes without ADB and long-idle operation remain unsupported
 
 Interpretation:
-- the Windows wired uplink had usable IPv6
-- this Windows Mobile Hotspot implementation did not provide a usable IPv6
-  client data plane; the failure was not limited to prefix delegation or NDP
-- no IPv6 SoftAP success is claimed
-- this is a host/hotspot capability boundary, not evidence of a PMF-driver
-  regression
-
-Router Wi-Fi control:
-- Coral received global IPv6 addresses and an RA-derived default route
-- direct and DNS IPv6 HTTPS still timed out when bound to wlan0
-- stopping Surfboard removed tun0 but did not change the timeout
-- Surfboard and tun0 were restored immediately after the control
-
-Mac fallback boundary:
-- no independent active wired upstream was present
-- the configured USB Ethernet service had no present interface
-- unsupported same-radio Wi-Fi-to-Wi-Fi sharing was not attempted
-- a real Mac SoftAP IPv6 test requires an Ethernet dock or another independent
-  IPv6-capable upstream
+- this is a physical PMF Required and dual-stack pass for the audited project
+  HostAP plus its bounded router extension
+- it does not turn Windows Mobile Hotspot or native macOS Internet Sharing into
+  a claimed IPv6 solution
+- it is evidence about the host/hotspot path, not a change to the PMF patch
+- the dual-stack follow-up ran on the Magisk profile; existing exact-DSU PMF,
+  local TCP, WAN and reconnect results remain separate rows
 
 Cleanup:
-- Windows hotspot off; persistent authentication/band restored
-- temporary static neighbors and scripts removed
-- Coral test networks removed; home Wi-Fi and Surfboard restored
-- no reboot or shutdown performed
+- project HostAP stopped and the temporary client profile removed
+- task bootpd, unicast RA and NDP supervisor stopped
+- temporary neighbor entries, AP addresses and scoped route removed
+- task PF anchor empty; PF, IPv4/IPv6 forwarding and AP router mode restored
+- client returned to its original Wi-Fi and Dozing state
+- protected modules, slot and user data were unchanged
 
 Privacy boundary:
-- no Wi-Fi credential, SSID, BSSID, MAC address, public client IPv6 address or
-  device serial is included
+- no credential, endpoint identity, SSID, BSSID, MAC address, IP address,
+  device serial, account, hostname, username, personal path, carrier, ISP or
+  location information is included
