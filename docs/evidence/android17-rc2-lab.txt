@@ -1,0 +1,84 @@
+Android 17 coral PMF v1.2.0-rc2, 2026-12-19
+Kernel 4.14.357-openela-g93beaa9a9117
+Loaded WLAN GNU Build ID 937a07d21b0576dd584edebd6d266596f2def736
+
+Pixel 4 XL with desktop on wired LAN
+iperf3 TCP, four streams, 10 seconds per direction, receiver Mbit/s.
+Both bands used one saved profile, PSK with MFPC=0 and MFPR=0.
+The same BSSID was observed before and after transfers within each band.
+BSSID differed between bands. Windows did not report downlink retransmissions.
+
+frequency_MHz,RSN,round,down_to_phone,up_from_phone,up_retransmits
+5240,0x000c,1,561.96,561.91,0
+5240,0x000c,2,581.66,540.31,0
+5240,0x000c,3,609.46,569.55,0
+2412,0x000c,1,98.25,68.23,0
+2412,0x000c,2,129.11,61.89,0
+2412,0x000c,3,130.45,66.39,0
+
+First three Wi-Fi off/on cycles after the 5 GHz throughput test.
+Elapsed time is polling time until association and an IPv4 address were observed.
+Each cycle ended on 2412 MHz with a fresh PSK scan and Android validation.
+cycle,seconds,frequency_MHz,RSN,validated
+1,2.3,2412,0x000c,yes
+2,23.5,2412,0x000c,yes
+3,2.3,2412,0x000c,yes
+
+Desktop simulation only, isolated Linux mac80211_hwsim radios.
+hostapd 2.11 and wpa_supplicant 2.12.1 in separate network namespaces.
+Each allowed association checked actual AKM, supplicant PMF, AP MFP flag
+and five successful ICMP echo requests in each direction. Incompatible
+combinations saw the target beacon but no associated station after at least
+five seconds. PMF settings 0, 1, 2 mean disabled, optional, required.
+The client PMF status follows the AP requirement when PMF is in use.
+The Pixel and qcacld driver did not participate in these virtual associations.
+
+frequency_MHz,scenario,ap_policy,client_policy,RSN,negotiated_AKM,client_pmf,ap_mfp,mgmt_cipher,bidirectional_echo,outcome
+2412,legacy,0,1,0x000c,WPA2-PSK,0,false,-,5+5,connected
+2412,optional,1,1,0x008c,WPA2-PSK,1,true,BIP,5+5,connected
+2412,optional-legacy-client,1,0,0x008c,WPA2-PSK,0,false,-,5+5,connected
+2412,transition-psk,1,1,0x008c,WPA2-PSK,1,true,BIP,5+5,connected
+2412,transition-sae,1,2,0x008c,SAE,1,true,BIP,5+5,connected
+2412,required-psk,2,1,0x00cc,WPA2-PSK,2,true,BIP,5+5,connected
+2412,required-sae,2,2,0x00cc,SAE,2,true,BIP,5+5,connected
+2412,required-ap-legacy-client,2,0,0x00cc,-,-,-,-,-,not-associated
+2412,legacy-ap-required-client,0,2,0x000c,-,-,-,-,-,not-associated
+5745,legacy,0,1,0x000c,WPA2-PSK,0,false,-,5+5,connected
+5745,optional,1,1,0x008c,WPA2-PSK,1,true,BIP,5+5,connected
+5745,optional-legacy-client,1,0,0x008c,WPA2-PSK,0,false,-,5+5,connected
+5745,transition-psk,1,1,0x008c,WPA2-PSK,1,true,BIP,5+5,connected
+5745,transition-sae,1,2,0x008c,SAE,1,true,BIP,5+5,connected
+5745,required-psk,2,1,0x00cc,WPA2-PSK,2,true,BIP,5+5,connected
+5745,required-sae,2,2,0x00cc,SAE,2,true,BIP,5+5,connected
+5745,required-ap-legacy-client,2,0,0x00cc,-,-,-,-,-,not-associated
+5745,legacy-ap-required-client,0,2,0x000c,-,-,-,-,-,not-associated
+
+Host comparison of qcacld functions with synthetic PSK inputs.
+Base 93beaa9a9117be69d5ee8a430af0ceaa867de9dc plus the repository patch.
+Tested csr_is_mfpc_capable, csr_is_pmf_capabilities_in_rsn_match,
+csr_construct_rsn_ie and csr_set_mgmt_enc_type with stubbed driver services.
+Inputs varied STA and AP policy, zero or one PMKID, CMAC or GMAC-128/256,
+and presence of a request IE. ASan and UBSan reported no error.
+The sample rows below use CMAC and a request IE.
+Fields on each side are decision, peer cipher, BIP presence, RSN capability
+byte, RSN body bytes and total IE bytes. A rejected case stops at the filter.
+
+disabled STA + disabled AP / PMKIDs=0    match none 0 0x0c 20 22 -> match none 0 0x0c 20 22
+disabled STA + disabled AP / PMKIDs=1    match none 0 0x0c 38 40 -> match none 0 0x0c 38 40
+disabled STA + optional AP / PMKIDs=0    match none 0 0x0c 20 22 -> match none 0 0x0c 20 22
+disabled STA + optional AP / PMKIDs=1    match none 0 0x0c 38 40 -> match none 0 0x0c 38 40
+disabled STA + required AP / PMKIDs=0    reject - - - - - -> reject - - - - -
+disabled STA + required AP / PMKIDs=1    reject - - - - - -> reject - - - - -
+optional STA + disabled AP / PMKIDs=0    match none 0 0x0c 20 22 -> match none 0 0x0c 20 22
+optional STA + disabled AP / PMKIDs=1    match none 0 0x0c 38 40 -> match none 0 0x0c 38 40
+optional STA + optional AP / PMKIDs=0    match none 0 0x8c 20 22 -> match CMAC 1 0x8c 26 28
+optional STA + optional AP / PMKIDs=1    match none 0 0x8c 38 40 -> match CMAC 1 0x8c 42 44
+optional STA + required AP / PMKIDs=0    match none 0 0x8c 20 22 -> match CMAC 1 0x8c 26 28
+optional STA + required AP / PMKIDs=1    match none 0 0x8c 38 40 -> match CMAC 1 0x8c 42 44
+required STA + disabled AP / PMKIDs=0    reject - - - - - -> reject - - - - -
+required STA + disabled AP / PMKIDs=1    reject - - - - - -> reject - - - - -
+required STA + optional AP / PMKIDs=0    match CMAC 1 0xcc 26 28 -> match CMAC 1 0xcc 26 28
+required STA + optional AP / PMKIDs=1    match CMAC 1 0xcc 42 44 -> match CMAC 1 0xcc 42 44
+required STA + required AP / PMKIDs=0    match CMAC 1 0xcc 26 28 -> match CMAC 1 0xcc 26 28
+required STA + required AP / PMKIDs=1    match CMAC 1 0xcc 42 44 -> match CMAC 1 0xcc 42 44
+PASS 108 paired fixtures, 24 rejected in both, 24 changed as expected, 60 unchanged accepts

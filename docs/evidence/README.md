@@ -16,6 +16,10 @@ benchmarks.
 
 ## Evidence map
 
+For Android 17, see the [rc2 desktop test report](../ANDROID17.md#follow-up-desktop-tests)
+and [sanitized measurements](android17-rc2-lab.txt). The table below covers
+earlier LineageOS 23.2 work.
+
 | Question | Path and result (Mbit/s) | What it establishes | Primary evidence |
 |---|---|---|---|
 | Does optional PMF trigger the stock failure? | Same-LAN A-B-A: `27.03 -> 216.51 -> 25.50` | Reversible, same-endpoint causal control | [Sanitized measurement excerpt](controlled-a-b-a.txt), [CSV](throughput-results.csv), [matrix](../TEST_MATRIX.md#controlled-results) |
@@ -32,7 +36,7 @@ benchmarks.
 ## Controlled Wi-Fi and local-script evidence
 
 The machine-readable [`throughput-results.csv`](throughput-results.csv)
-contains every published numeric row. The human-readable
+contains the original controlled throughput series. The human-readable
 [`TEST_MATRIX.md`](../TEST_MATRIX.md) records the interpretation rules and the
 physical Required gate.
 

@@ -67,6 +67,61 @@ The reboot and single stock sample limit comparisons. The Android 17 run
 did not exercise optional or required PMF. The older Android 17 profile
 received host checks only during this update.
 
+## Follow-up desktop tests
+
+The [sanitized results](evidence/android17-rc2-lab.txt) separate the Pixel
+data path from two simulations. Windows reported error 5023 on its physical
+Wi-Fi adapter and could not start a mobile hotspot. The Pixel therefore used
+the existing dual-band network. Both associated beacons advertised PSK with
+`MFPC=0` and `MFPR=0`. Testing the Android 17 driver on a physical PMF-capable
+AP remains open.
+
+**Pixel 4 XL and a wired desktop.** A separate iperf3 run used four TCP
+streams for ten seconds per direction. The following values are receiver
+throughput in Mbit/s.
+
+| Frequency | Down to Pixel | Up from Pixel |
+|---|---|---|
+| 5240 MHz | 561.96 / 581.66 / 609.46 | 561.91 / 540.31 / 569.55 |
+| 2412 MHz | 98.25 / 129.11 / 130.45 | 68.23 / 61.89 / 66.39 |
+
+All three timed Wi-Fi off/on cycles rejoined the saved network on 2412 MHz.
+The first observations of association plus IPv4 took 2.3, 23.5 and 2.3 seconds.
+Android validated all three connections. The phone reported zero TCP
+retransmissions in the six upload runs. No download retransmit count was
+available. The observed reconnect delay remains unexplained. No WLAN fatal
+error, firmware restart or symbol mismatch was found in the checked logs.
+The phone retained the same saved networks and reconnected on 2412 MHz.
+Attempts to return to the original 5240 MHz BSSID did not stick.
+
+**Desktop virtual radios.** Linux `mac80211_hwsim` ran hostapd and
+wpa_supplicant in separate network namespaces. The same nine scenarios ran
+on 2412 and 5745 MHz. All 18 yielded the expected result. Each successful
+link passed five pings in each direction. For the four incompatible cases,
+the client saw the test beacon but did not associate during the observation
+window. The virtual links used the Linux wireless stack independently of
+Pixel hardware and firmware.
+
+| AP policy | Client | Observed on each band |
+|---|---|---|
+| WPA2, PMF disabled | PSK, optional | Connected without PMF |
+| WPA2, PMF optional | PSK, optional | PMF and BIP active |
+| WPA2, PMF optional | PSK, disabled | Connected without PMF |
+| WPA2/WPA3 transition | PSK, optional | PMF and BIP active |
+| WPA2/WPA3 transition | SAE, required | PMF and BIP active |
+| WPA2, PMF required | PSK, optional | PMF and BIP active |
+| WPA3, PMF required | SAE, required | PMF and BIP active |
+| WPA2, PMF required | PSK, disabled | No association |
+| WPA2, PMF disabled | PSK, required | No association |
+
+**Driver source comparison.** A host harness compiled the PMF matching,
+RSN construction and peer encryption functions from the stock and patched
+qcacld trees with simulated session, cipher and PMKID inputs. Of 108 paired
+cases, 24 changed as intended for an optional station and a capable AP, 60
+kept the same accepted result and 24 remained incompatible. ASan and UBSan
+reported no errors in these cases. These checks cover driver decisions with
+synthetic PSK inputs. They do not measure radio throughput.
+
 ## Rebuilding the December profile
 
 Use a fresh checkout of the specified commit, the corresponding LineageOS 24.0
