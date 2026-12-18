@@ -1,4 +1,17 @@
-# v1.1.0-preview1
+# v1.2.0-rc2
+
+The Pixel 4 XL Magisk candidate adds LineageOS 24.0 / Android 17 kernels
+`4.14.357-openela-g93beaa9a9117` and `4.14.357-openela-g28f9290ae067`.
+It retains LineageOS 23.2 kernel `4.14.357-openela-g9a2ea17c379a`. The
+three qcacld changes are unchanged. See [Android 17 validation](docs/ANDROID17.md)
+for the scope of testing on this version.
+
+Install the ZIP in booted Android to replace an earlier preview or rc1.
+Magisk captures the current vendor driver for rollback. After a kernel
+change, reinstall a compatible ZIP even if the old installation still appears
+in Magisk. See [installation](docs/INSTALL.md) and [rollback](docs/ROLLBACK.md).
+
+# Historical release v1.1.0-preview1
 
 Technical preview of the Pixel 4 XL (`coral`) LineageOS 23.2 optional-PMF
 qcacld fix.

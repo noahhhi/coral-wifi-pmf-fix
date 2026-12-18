@@ -7,7 +7,7 @@ kernel-module ABI can prevent Wi-Fi from starting and may affect boot. The
 prebuilt payload is tested on Pixel 4 XL (`coral`) with the kernel release
 named by its profile; it is not a universal qcacld binary.
 
-The v1.1 installer has no device-codename, ROM-name/version or Android
+The installer has no device-codename, ROM-name/version or Android
 Build-ID gate. It can select a profile on the same exact `uname -r`, but it
 does not rely on that string alone: vendor, captured-stock and patched
 vermagic must agree, the patched payload SHA-256 must match the profile, and
@@ -31,8 +31,8 @@ vendor module.
 
 ## Install or upgrade
 
-1. Download `coral-wifi-pmf-fix-v1.1.0-preview1.zip` and `SHA256SUMS` from the
-   matching GitHub Release.
+1. Check `adb shell uname -r` against the [kernel list](../README.md).
+   Use `coral-wifi-pmf-fix-v1.2.0-rc2.zip` and its matching `SHA256SUMS`.
 2. Verify the checksum locally.
 3. In the booted Android system, open Magisk and choose
    **Modules > Install from storage**, then select the ZIP.
@@ -59,10 +59,11 @@ the current read-only vendor object to its private Magisk directory, verifies
 the source and copy, and atomically commits the copy as its fallback. It does
 not modify the system or vendor partition.
 
-v1.1 deliberately retains the v1.0 internal ID
-`coral_wifi_pmf_driver_fix`. Installing it over v1.0 is an in-place Magisk
-upgrade; do not install a renamed duplicate beside it. The immutable v1.0
-Release remains available only as historical material.
+The internal ID `coral_wifi_pmf_driver_fix` is unchanged. Install over the
+previous version, including rc1. If an OTA changes the kernel or vendor
+driver, reinstall a matching ZIP to refresh the local fallback. Check that
+the upgraded module is enabled in Magisk before restarting. An unknown
+kernel needs a new validated payload.
 
 ## Validate
 

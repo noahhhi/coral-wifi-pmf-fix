@@ -1,7 +1,20 @@
 # Pixel 4 XL optional-PMF Wi-Fi 修复
 
-这是 Google Pixel 4 XL (`coral`) 在 LineageOS 23.2 上的 qcacld 3.0
-optional-PMF 最小修复与 Magisk 预览模块。
+这是 Google Pixel 4 XL (`coral`) 的 qcacld 3.0 可选 PMF 修复模块。
+Magisk 包 `v1.2.0-rc2` 支持以下三个内核，安装前请核对 `uname -r`。
+
+| LineageOS | 内核版本 |
+|---|---|
+| 24.0（Android 17） | `4.14.357-openela-g93beaa9a9117` |
+| 24.0（Android 17） | `4.14.357-openela-g28f9290ae067` |
+| 23.2 | `4.14.357-openela-g9a2ea17c379a` |
+
+新版沿用模块 ID `coral_wifi_pmf_driver_fix`，可从 rc1 原位升级。
+系统更新更换内核或原厂 WLAN 驱动后，请在 Android 启动完成后通过 Magisk
+重新安装匹配的 ZIP，确保重新保存原厂回退副本。只打开旧模块的开关无法更新副本。
+详见 [Android 17 构建和验证记录](docs/ANDROID17.md)。
+
+## LineageOS 23.2 历史测试
 
 已复现的问题是：同一手机、BSSID 和局域网端点下，optional PMF
 开/关/开的三段吞吐为 `27.03 / 216.51 / 25.50 Mbit/s`。修复只统一
@@ -33,7 +46,9 @@ LineageOS DSU 的局域网为 `476.0 / 499.1 / 460.6 Mbit/s`，官方
 A-B-A、脱敏本地脚本输出、物理 `MFPR=1` beacon、XDA 反馈、反例、源码
 补丁和 Release 逐项互链。不同传输协议的结果不会被当作横向性能排名。
 
-公开模块仍面向 Pixel 4 XL (`coral`)，但 v1.1 不再用机型代号、
+## 安装与兼容性
+
+模块面向 Pixel 4 XL (`coral`)，自 v1.1 起不再用机型代号、
 ROM 名称/版本或 Android Build ID 作为安装闸门。某个 profile 的精确
 `uname -r` 一致后，同一内核版本就可以继续安装和使用该载荷；
 真正替换驱动前还会确认 vendor、手机本地捕获的 stock 和补丁载荷
@@ -41,14 +56,13 @@ ROM 名称/版本或 Android Build ID 作为安装闸门。某个 profile 的精
 reference vendor SHA-256 只记录已验证的 coral 基线，不同时只警告，
 不阻止安装或加载。
 
-v1.1 ZIP 只分发已打补丁的 `wlan.pmf.ko`，不携带原厂
+每套配置只分发已打补丁的 `wlan.pmf.ko` 和对应参数，不携带原厂
 `wlan.stock.ko`。必须在 Android 已启动时由 Magisk 安装；安装器会从
 当前手机只读 vendor 路径捕获、校验并保存 stock 回退副本，不会
 写入 vendor 分区。补丁载荷加载失败时，会先尝试手机本地捕获的
 stock，再尝试当前 vendor 对象。
 
-v1.1 保留 v1.0 的内部模块 ID `coral_wifi_pmf_driver_fix`，因此是原位
-升级，不会与旧版同时接管 `wlan.ko`。安装前请阅读
+安装前请阅读
 [INSTALL.md](docs/INSTALL.md) 和 [ROLLBACK.md](docs/ROLLBACK.md)。
 
 源码修复只有 qcacld 3.0 的三处条件修改；其他使用相似 qcacld

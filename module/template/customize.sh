@@ -66,6 +66,8 @@ profile_matches_install() {
     candidate_patched="$candidate_dir/wlan.pmf.ko"
     candidate_id=$(profile_value "$candidate_file" PROFILE_ID) || candidate_id=
     expected_kernel=$(profile_value "$candidate_file" EXPECTED_KERNEL_RELEASE) || expected_kernel=
+    # Other kernels in a multi-profile ZIP need no vendor or payload I/O.
+    [ -n "$expected_kernel" ] && [ "$expected_kernel" = "$running_kernel" ] || return 1
     vendor_config_path=$(profile_value "$candidate_file" VENDOR_WLAN_PATH) || vendor_config_path=
     reference_vendor_sha=$(profile_value "$candidate_file" REFERENCE_VENDOR_WLAN_SHA256) || reference_vendor_sha=
     expected_patched_sha=$(profile_value "$candidate_file" EXPECTED_PATCHED_PAYLOAD_SHA256) || expected_patched_sha=
@@ -114,7 +116,7 @@ profile_matches_install() {
     is_sha256 "$actual_vendor_sha" || candidate_ok=0
     is_sha256 "$actual_patched_sha" || candidate_ok=0
 
-    record_install_match kernel_release "$expected_kernel" "$(uname -r)"
+    record_install_match kernel_release "$expected_kernel" "$running_kernel"
     record_install_match patched_payload_sha256 "$expected_patched_sha" "$actual_patched_sha"
     record_install_match vendor_vermagic "$expected_vermagic" "$vendor_vermagic"
     record_install_match patched_vermagic "$expected_vermagic" "$patched_vermagic"
@@ -149,6 +151,7 @@ for stale_stock in "$PROFILES_DIR"/*/wlan.stock.ko \
     rm -f "$stale_stock"
 done
 
+running_kernel=$(uname -r) || abort "Unable to read kernel release"
 matched_count=0
 selected_profile=
 selected_dir=
@@ -169,7 +172,7 @@ for profile_file in "$PROFILES_DIR"/*/compatibility.conf; do
 done
 
 [ "$matched_count" = "1" ] || \
-    abort "Expected exactly one compatible profile; found $matched_count"
+    abort "Expected one compatible profile for $running_kernel; found $matched_count"
 
 capture_tmp="$selected_dir/.wlan.stock.tmp.$$.ko"
 captured_stock="$selected_dir/wlan.stock.ko"

@@ -15,7 +15,11 @@ shift
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 repo_dir=$(CDPATH='' cd -- "$script_dir/.." && pwd)
 template_dir="$repo_dir/module/template"
-zip_name=coral-wifi-pmf-fix-v1.1.0-preview1.zip
+version=$(sed -n 's/^version=//p' "$template_dir/module.prop")
+case "$version" in
+    ''|*[!A-Za-z0-9._-]*) printf 'invalid module version\n' >&2; exit 1 ;;
+esac
+zip_name="coral-wifi-pmf-fix-v$version.zip"
 
 mkdir -p "$output_dir"
 output_dir=$(CDPATH='' cd -- "$output_dir" && pwd)

@@ -18,7 +18,7 @@ it is enabled for the repository.
 
 ## Safety model
 
-v1.1 has no device-codename, ROM-name/version or Android Build-ID gate. An
+The installer has no device-codename, ROM-name/version or Android Build-ID gate. An
 exact `uname -r` match allows the same kernel build to select a profile. Hard
 activation gates still require compatible vendor, captured-stock and patched
 vermagic, the expected patched payload hash, and the expected loaded GNU Build

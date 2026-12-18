@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.2.0-rc2 - 2026-12-19
+
+- Add Android 17 profiles for `g93beaa9a9117` and `g28f9290ae067` alongside
+  the original `g9a2ea17c379a` payload. All use the existing qcacld patch.
+- Skip unrelated kernel releases before reading driver files. Keep the
+  module ID and capture a fresh stock fallback on upgrade.
+- Stop before unloading stock if the pending marker cannot be persisted.
+- Add host tests for profile selection and rollback, plus a stock vs patched
+  ELF and symbol CRC check. See [Android 17 validation](docs/ANDROID17.md).
+
 ## v1.1.0-preview1 - 2026-08-31
 
 - Keep the Pixel 4 XL (`coral`) release scope while removing device-codename,

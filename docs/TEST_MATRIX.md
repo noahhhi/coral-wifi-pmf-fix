@@ -2,6 +2,9 @@
 
 [Evidence index](evidence/README.md) | [Maintainer report](MAINTAINER_REPORT.md)
 
+For LineageOS 24.0, see the [Android 17 validation record](ANDROID17.md).
+The measurements below are from LineageOS 23.2.
+
 ## Interpretation rules
 
 - Mbit/s values are application-layer throughput, not PHY rates.
@@ -39,7 +42,7 @@
 The public beacon excerpt is intentionally sanitized in
 [`evidence/mfpr1-beacon.txt`](evidence/mfpr1-beacon.txt).
 
-## Build and runtime gates for the current source head
+## LineageOS 23.2 build and runtime checks
 
 - Exact `d5e735b3` standalone kernel build: pass.
 - `lineage_coral-userdebug` product `m kernel`: pass.

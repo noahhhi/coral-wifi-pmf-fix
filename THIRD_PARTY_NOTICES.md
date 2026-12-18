@@ -4,9 +4,11 @@ The patch modifies source in LineageOS's
 `android_kernel_google_msm-4.14/drivers/staging/qcacld-3.0` tree. Original
 copyright and license headers remain authoritative.
 
-The v1.1 Release ZIP contains one distributed `wlan.ko` object: the patched
-`wlan.pmf.ko` built from the open kernel/qcacld source with the three-hunk patch
-in this repository. It does not distribute `wlan.stock.ko`.
+Each v1.2.0-rc2 profile distributes a patched `wlan.pmf.ko` built from the
+open kernel/qcacld source with the three-hunk patch in this repository.
+The ZIP excludes `wlan.stock.ko`. The Android 17 source revisions are
+`93beaa9a9117be69d5ee8a430af0ceaa867de9dc` and
+`28f9290ae067d3e7857126eb6312720dbe9c7c80`.
 
 During installation on a booted device, Magisk locally copies the current
 vendor `wlan.ko` into its private module directory for rollback. That copy is

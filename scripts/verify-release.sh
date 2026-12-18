@@ -136,8 +136,12 @@ for script in customize.sh post-fs-data.sh service.sh uninstall.sh; do
     sh -n "$verify_root/$script"
 done
 
-grep -q '^id=coral_wifi_pmf_driver_fix$' "$verify_root/module.prop"
-grep -q '^version=1.1.0-preview1$' "$verify_root/module.prop"
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+grep -Fqx 'id=coral_wifi_pmf_driver_fix' "$verify_root/module.prop"
+cmp -s "$script_dir/../module/template/module.prop" "$verify_root/module.prop" || {
+    printf 'module metadata differs from this release\n' >&2
+    exit 1
+}
 # These are literal source-code policy checks, not shell expressions.
 # shellcheck disable=SC2016
 grep -Fq '[ "${BOOTMODE:-false}" = "true" ]' "$verify_root/customize.sh"

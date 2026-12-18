@@ -1,6 +1,6 @@
 id=coral_wifi_pmf_driver_fix
 name=Pixel 4 XL Optional PMF Driver Fix
-version=1.1.0-preview1
-versionCode=2026083102
+version=1.2.0-rc2
+versionCode=2026121901
 author=noahhhi and contributors
-description=Experimental same-kernel coral qcacld optional-PMF fix with device-captured stock fallback and runtime identity guard.
+description=Optional-PMF Wi-Fi fix for matching LineageOS 24.0 and 23.2 coral kernels. Verifies the loaded driver and keeps a local stock fallback.

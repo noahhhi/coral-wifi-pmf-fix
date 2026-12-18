@@ -1,8 +1,19 @@
 # Pixel 4 XL optional-PMF Wi-Fi fix
 
 This repository documents and packages a minimal qcacld 3.0 fix for a severe
-Wi-Fi throughput regression on Google Pixel 4 XL (`coral`) running LineageOS
-23.2.
+Wi-Fi throughput regression on Google Pixel 4 XL (`coral`). The v1.2.0-rc2
+Magisk ZIP includes three kernel builds.
+
+| LineageOS | Exact `uname -r` |
+|---|---|
+| 24.0 (Android 17) | `4.14.357-openela-g93beaa9a9117` |
+| 24.0 (Android 17) | `4.14.357-openela-g28f9290ae067` |
+| 23.2 | `4.14.357-openela-g9a2ea17c379a` |
+
+See the [Android 17 build and validation notes](docs/ANDROID17.md).
+After a kernel or vendor driver update, reinstall a matching ZIP in Magisk
+to capture the new stock driver. Enabling an old installation cannot refresh
+its fallback.
 
 On the affected device, an optional-PMF transition BSS repeatedly produced
 about 25 Mbit/s. Disabling PMF on the same phone, BSSID, and LAN endpoint
@@ -13,7 +24,7 @@ when both the station and AP advertise MFPC.
 The change does **not** disable PMF, weaken PMF Required, contain an SSID
 workaround, or alter roaming/RSO state.
 
-## Results
+## LineageOS 23.2 results
 
 | Scenario | Result (Mbit/s) |
 |---|---:|
@@ -62,10 +73,8 @@ Release. See also the [maintainer report](docs/MAINTAINER_REPORT.md) and
 
 ## Magisk preview module
 
-The v1.1 Release asset is a Magisk-only technical preview for Pixel 4 XL
-(`coral`). It keeps the v1.0 internal module ID, so installing v1.1 upgrades the
-old preview in place instead of leaving two modules that both replace
-`wlan.ko`.
+The Magisk module retains the original ID `coral_wifi_pmf_driver_fix`
+for in-place upgrades, including from v1.2.0-rc1.
 
 There is no device-codename, ROM-name/version or Android Build-ID gate. A
 profile first becomes eligible when its exact `uname -r` matches, allowing the
@@ -76,7 +85,7 @@ vermagic; it verifies the patched payload SHA-256 and the GNU Build ID of the
 module actually loaded. The reference vendor SHA-256 records the tested coral
 baseline and produces a warning when it differs; it is not an activation gate.
 
-The Release ZIP contains the patched `wlan.pmf.ko` only. While Android is
+Each profile ships only its patched `wlan.pmf.ko` and metadata. While Android is
 booted, the installer copies the device's current vendor `wlan.ko` into
 Magisk's private module directory and verifies the copy before committing that
 local fallback. It does not publish or overwrite the stock object.
@@ -93,7 +102,7 @@ claimed.
 
 ## Upstream status
 
-The three-hunk diff applies cleanly to
+The same three-hunk diff applies cleanly to both Android 17 kernels above and to
 `LineageOS/android_kernel_google_msm-4.14` `lineage-23.2` at
 `d5e735b330888123bac951d8305edc8f6828bb17`. Its target blobs are identical to
 both the build-only `a8083f0f` review baseline and the device-matching

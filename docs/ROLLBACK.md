@@ -7,7 +7,7 @@
 3. Confirm the vendor `wlan.ko` loaded and Wi-Fi works.
 
 Removing the module also deletes its state directory. No system or vendor
-partition is modified. v1.0 and v1.1 use the same internal ID and state path,
+partition is modified. All versions use the same internal ID and state path,
 so the procedure is identical after an in-place upgrade.
 
 ## If Android boots but the UI is unavailable

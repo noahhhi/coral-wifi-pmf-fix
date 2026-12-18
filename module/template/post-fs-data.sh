@@ -115,6 +115,8 @@ profile_matches() {
     candidate_stock="$candidate_dir/wlan.stock.ko"
     candidate_id=$(profile_value "$candidate_file" PROFILE_ID) || candidate_id=
     expected_kernel=$(profile_value "$candidate_file" EXPECTED_KERNEL_RELEASE) || expected_kernel=
+    # Only the kernel selected at install time has a captured stock object.
+    [ -n "$expected_kernel" ] && [ "$expected_kernel" = "$running_kernel" ] || return 1
     vendor_config_path=$(profile_value "$candidate_file" VENDOR_WLAN_PATH) || vendor_config_path=
     reference_vendor_sha=$(profile_value "$candidate_file" REFERENCE_VENDOR_WLAN_SHA256) || reference_vendor_sha=
     expected_patched_sha=$(profile_value "$candidate_file" EXPECTED_PATCHED_PAYLOAD_SHA256) || expected_patched_sha=
@@ -168,7 +170,7 @@ profile_matches() {
     is_sha256 "$actual_stock_sha" || candidate_ok=0
     is_sha256 "$actual_patched_sha" || candidate_ok=0
 
-    record_match kernel_release "$expected_kernel" "$(uname -r)"
+    record_match kernel_release "$expected_kernel" "$running_kernel"
     record_match captured_stock_matches_vendor "$actual_vendor_sha" "$actual_stock_sha"
     record_match patched_payload_sha256 "$expected_patched_sha" "$actual_patched_sha"
     record_match vendor_vermagic "$expected_vermagic" "$vendor_vermagic"
@@ -206,6 +208,7 @@ if [ -z "$MODINFO_BIN" ]; then
     exit 0
 fi
 
+running_kernel=$(uname -r)
 matched_count=0
 selected_profile=
 selected_patched=
@@ -228,7 +231,7 @@ for profile_file in "$PROFILES_DIR"/*/compatibility.conf; do
 done
 
 if [ "$matched_count" != "1" ]; then
-    printf 'abort reason=profile_match_count count=%s\n' "$matched_count"
+    printf 'abort reason=profile_match_count count=%s kernel=%s\n' "$matched_count" "$running_kernel"
     disable_module
     exit 0
 fi
@@ -255,10 +258,13 @@ if [ "${WIFI_PMF_DRY_RUN:-0}" = "1" ]; then
     exit 0
 fi
 
-printf 'pending uptime=%s profile=%s stock_refcnt=%s\n' \
+if ! printf 'pending uptime=%s profile=%s stock_refcnt=%s\n' \
     "$(cut -d' ' -f1 /proc/uptime)" "$selected_profile" "$refcnt" \
-    > "$PENDING_FILE"
-sync
+    > "$PENDING_FILE" || ! sync; then
+    printf 'abort reason=pending_guard_write_failed\n'
+    disable_module
+    exit 0
+fi
 
 if ! /system/bin/rmmod wlan; then
     printf 'abort reason=stock_rmmod_failed\n'
