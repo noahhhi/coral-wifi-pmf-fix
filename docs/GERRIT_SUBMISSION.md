@@ -1,60 +1,79 @@
-# LineageOS Gerrit submission notes
+# LineageOS Gerrit review guide
 
-[Evidence index](evidence/README.md) | [Maintainer report](MAINTAINER_REPORT.md)
+The submission target for Pixel 4 XL (`coral`) is
+[`LineageOS/android_kernel_google_msm-4.14`](https://github.com/LineageOS/android_kernel_google_msm-4.14)
+on `lineage-24.0`. The December 20 review base is
+[`ac0306ac85b1`](https://github.com/LineageOS/android_kernel_google_msm-4.14/commit/ac0306ac85b102ec1cfea5d43d7cba8c6a9ebb0a).
+The [device entry](https://github.com/LineageOS/lineage_wiki/blob/main/_data/devices/coral.yml)
+lists the kernel and branch.
 
-## Images
+## Patch scope
 
-LineageOS Gerrit does not provide a useful inline-image or image-attachment
-workflow for this change. Gerrit's review UI documentation says comments use
-CommonMark except that inline images and direct HTML remain plain text:
+The [three-hunk diff](../patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff)
+retains its original filename. It applies byte for byte to this 24.0 base.
+Its stable Git patch ID is `f8771d3956576297d8dea872e27b16d96fde8272`.
+The kernel change contains only `csr_api_roam.c` and `csr_util.c`. Keep the
+Magisk scripts, binaries, screenshots and measurement files in this project.
 
-<https://review.lineageos.org/Documentation/user-review-ui.html#inline-comments>
+An [earlier Google change](https://android.googlesource.com/kernel/msm-modules/qcacld/+/f8bf11125abeb93e7aaadb5f06f16482fea9fe1f)
+used the station's MFPC flag to select peer management encryption.
+[LineageOS reverted the change on redbull](https://review.lineageos.org/c/401142)
+after a WPA2 regression. This patch checks AP capability too. The cause
+of the redbull regression remains unconfirmed.
 
-Keep numeric, reproducible results in the commit message's `Test:` lines. Put
-screenshots in this public repository and link to the evidence page from a
-top-level Gerrit comment. Do not add PNG files to the qcacld kernel change.
+## Mainline build check
 
-Recommended commit-pinned evidence link:
+The two modified files were staged on the unmodified 24.0 base. A standalone
+arm64 build with Android Clang r596125, `floral_defconfig` and full LTO
+completed `Image.lz4` and `modules`. The compiled tree was
+`bf3f7627f3c9eaa1eb5bb52640f0be3b6933bc5b`. The exported patch recreated that
+tree from its base. The kernel reports `4.14.357-openela-gac0306ac85b1-dirty`
+because the build used staged edits. No SCM version override was used.
 
-<https://github.com/noahhhi/coral-wifi-pmf-fix/blob/88c39e08c2bfadbfe8037dd1cd205a122c9db0ee/docs/evidence/README.md>
+| Output | SHA-256 |
+|---|---|
+| `.config` | `0b20672bfb7374a1440ab9b15e226e086e231717535c75262b30e9de0df73430` |
+| `Image.lz4` | `8b8ea20048c3219c3729a565c676323259ea7732c00b8a118a60105823e9cde9` |
+| Unstripped `wlan.ko` | `5e93f1ff1472ffb1ad0769f6c5f6afab4c7125abe5d3a7f0be9576542ae25150` |
 
-For the final review comment, prefer a link pinned to the repository's 40-hex
-commit rather than a moving branch.
+The kernel's `checkpatch.pl` reported zero errors, zero warnings and four
+checks on the functional diff, all for existing CamelCase names. The build
+retained Kconfig and host-tool warnings. The 482 WLAN export warnings match
+the December build. The import CRC table also matches, but kernel releases
+differ. These artifacts were never installed and are excluded from the
+Magisk ZIP. The Android 17 physical tests used the device-matched build.
 
-## Commit metadata
+## Evidence for review
 
-LineageOS's submission guide asks for a concise title, wrapped body and the
-appropriate device maintainer as reviewer:
+- [Stock control on LineageOS 23.2](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a6c42e87e701fd77b8009fe111cc486e2d4cabbf/docs/evidence/controlled-a-b-a.txt).
+  The same endpoint measured 27.03, 216.51 and 25.50 Mbit/s as optional
+  PMF was enabled, disabled and restored.
+- [Patched Android 17 runs](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a6c42e87e701fd77b8009fe111cc486e2d4cabbf/docs/ANDROID17.md#physical-windows-hotspot-tests)
+  and [per-round measurements](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a6c42e87e701fd77b8009fe111cc486e2d4cabbf/docs/evidence/android17-rc2-hotspot.csv).
+  The phone ran `93beaa9a9117` plus the patch. That revision and the Gerrit
+  base share the same qcacld tree, `0091cb670a7d4f1029d4379bbf16ee829e34152d`.
+  Android 17 had no stock control on this hotspot.
+- [Lab fixtures](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a6c42e87e701fd77b8009fe111cc486e2d4cabbf/docs/evidence/android17-rc2-lab.txt).
+  On the 24.0 base the same 108 paired host cases produced 24 intended
+  changes, 60 unchanged accepts and 24 unchanged rejects. This uses stubbed
+  PSK inputs. The physical tests cover PSK and SAE on both bands.
 
-<https://lineageos.github.io/lineage_wiki/how-to/submitting-patches/>
+The shared host join code can run during reassociation. Roaming and
+firmware offload still need separate testing. No throughput claim extends
+to another device or kernel.
 
-The prepared title is 50 characters and the body is wrapped to 80 columns:
+## Draft workflow
 
-`qcacld-3.0: negotiate optional PMF from both peers`
+Follow the [LineageOS submission guide](https://github.com/LineageOS/lineage_wiki/blob/main/pages/how-tos/submitting_to_gerrit.md).
+The contributor must accept the applicable agreement and use a registered
+Gerrit email. The [older 23.2 message](../patches/GERRIT_COMMIT_MESSAGE.txt)
+records the earlier DSU work. For 24.0, separate the build result above from
+the device tests on the December kernel. Keep one Change-Id for successive
+patch sets of the same review. A separate submission needs a fresh Change-Id.
 
-Use [`patches/GERRIT_COMMIT_MESSAGE.txt`](../patches/GERRIT_COMMIT_MESSAGE.txt)
-as the draft. Before upload:
-
-1. Create the commit with the submitter's real Gerrit/CLA identity.
-2. Add the submitter's own `Signed-off-by` only after personally accepting the
-   DCO; do not copy a placeholder signature.
-3. Install Gerrit's `commit-msg` hook or deliberately retain the reviewed
-   Change-Id.
-4. Rebuild and boot the exact current `lineage-23.2` baseline.
-5. Add the Pixel 4 XL maintainer as reviewer.
-
-No Gerrit upload has been performed by this project.
-
-## Suggested top-level Gerrit comment
-
-```text
-Public reproduction, test matrix, physical MFPR=1 evidence and the
-privacy-sanitized Fast.com screenshots are available here:
-
-https://github.com/noahhhi/coral-wifi-pmf-fix/blob/88c39e08c2bfadbfe8037dd1cd205a122c9db0ee/docs/evidence/README.md
-
-The screenshots are illustrative. The causal evidence is the same-endpoint
-optional-PMF A-B-A and the physical MFPR=1 regression test in the commit's
-Test: lines. XDA reports are summarized separately as field symptoms and do
-not establish PMF causation.
-```
+Use the [Gerrit upload options](https://review.lineageos.org/Documentation/user-upload.html#private)
+`private,wip,notify=NONE` when preparing a private draft. WIP alone does
+not make a change private. Verify the branch, parent, two changed paths,
+private flag and WIP flag before sharing it. Keep reviewers off the draft.
+For a later public review, the coral maintainers listed by the wiki are
+`mikeioannina` and `npjohnson`. Link the evidence in the review comment.

@@ -76,7 +76,8 @@ stock，再尝试当前 vendor 对象。
 可迁移性不代表 coral 预编译 `wlan.ko` 是通用二进制文件。
 
 [LineageOS Gerrit 补丁](docs/GERRIT_SUBMISSION.md)以 `lineage-24.0`
-的 `ac0306ac85b1` 为基线。它和本次实测的 `93beaa9a9117` 使用相同的
+的 `ac0306ac85b1` 为基线，已通过独立内核和模块编译，未刷入手机。
+它和本次实测的 `93beaa9a9117` 使用相同的
 qcacld 源码，但内核配置有差异。请勿混用两者的预编译驱动。
 
 历史 LineageOS 23.2 基线 `d5e735b3` 已通过独立内核、LineageOS 产品 `m kernel`、
