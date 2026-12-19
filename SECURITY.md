@@ -2,10 +2,9 @@
 
 ## Supported artifact
 
-Only the newest GitHub Release is supported. The prebuilt preview payload is
-tested and supported on Pixel 4 XL (`coral`) with the kernel release named by
-its profile. The immutable v1.0 Release remains available as historical
-material but is not the supported artifact.
+Only the newest published GitHub Release is supported. Preview builds target
+Pixel 4 XL (`coral`). Consult the [per-kernel validation table](README.md)
+for the device and host checks performed on each candidate.
 
 ## Reporting
 

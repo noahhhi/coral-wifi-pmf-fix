@@ -32,6 +32,10 @@ data.
   verifies it and uses that device-local copy for first fallback.
 - If patched `insmod` fails after the vendor object is unloaded, the script
   tries the captured stock object, then the current vendor path.
+- If the loaded GNU Build ID differs, the script attempts to unload the
+  unexpected object before restoring stock. If removal or recovery fails,
+  it retains the pending marker and attempts to disable the module. Restart
+  normally with the module disabled to return to the vendor driver.
 - Before replacement, the module writes a pending marker. The service clears it
   only after Android reports boot complete and the loaded `wlan` GNU Build ID
   matches the profile. `wlan0` must exist; when Android's Wi-Fi setting is on,

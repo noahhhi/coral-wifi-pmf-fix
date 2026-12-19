@@ -1,5 +1,5 @@
 Android 17 rc2 mobile hotspot follow-up, 2026-12-19 to 2026-12-20
-Pixel 4 XL, Android 17, LineageOS 24.0-20261205, Magisk 1.2.0-rc2
+Pixel 4 XL, Android 17, LineageOS 24.0-20261205, Magisk module v1.2.0-rc2
 Kernel release 4.14.357-openela-g93beaa9a9117
 WLAN GNU Build ID 937a07d21b0576dd584edebd6d266596f2def736
 Windows 11, Qualcomm FastConnect 7800, temporary mobile hotspot, wired upstream

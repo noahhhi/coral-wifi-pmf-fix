@@ -4,8 +4,9 @@
 
 This ZIP replaces a loaded kernel Wi-Fi module during early boot. A wrong
 kernel-module ABI can prevent Wi-Fi from starting and may affect boot. The
-prebuilt payload is tested on Pixel 4 XL (`coral`) with the kernel release
-named by its profile; it is not a universal qcacld binary.
+December `g93beaa9a9117` profile passed rc2 device tests on Pixel 4 XL
+(`coral`). The earlier Android 17 profile received host checks only for
+rc2. The LineageOS 23.2 payload has historical device coverage.
 
 The installer has no device-codename, ROM-name/version or Android
 Build-ID gate. It can select a profile on the same exact `uname -r`, but it
@@ -50,9 +51,10 @@ vendor module.
 
 The log must show the hard compatibility matches, `patched_loaded` and
 `boot_success pending_cleared`. A reference vendor hash difference may appear
-as a warning and is not a failure. A hard-gate mismatch leaves the vendor
-driver loaded and either aborts the staged install or creates the module's
-`disable` marker before replacement.
+as a warning. Profile mismatches leave the vendor driver loaded. A live
+Build ID mismatch can only be detected after loading the replacement.
+The module then attempts to unload it and restore stock, disables itself
+and records the outcome in the boot log. See [rollback](ROLLBACK.md).
 
 The ZIP never contains `wlan.stock.ko`. During installation, the module copies
 the current read-only vendor object to its private Magisk directory, verifies

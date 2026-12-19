@@ -24,6 +24,11 @@ cipher encoding and RSN IE length use the same negotiated PMF condition. It
 preserves explicit Required behavior and activates optional PMF only when both
 the station and AP advertise MFPC.
 
+For LineageOS 24.0, see the [physical Windows hotspot tests](ANDROID17.md#physical-windows-hotspot-tests).
+The December `93beaa9a9117` runtime kernel and the `ac0306ac85b1` submission
+base share the same qcacld tree. The Android 17 results measure the patched
+driver only. The stock A-B-A control above belongs to LineageOS 23.2.
+
 ## Root cause
 
 The legacy qcacld 3.0 path sets `MFPEnabled` when cfg80211 requests PMF
@@ -32,8 +37,8 @@ Required. Under optional PMF, the station RSN IE can still advertise MFPC while
 key off the required-only boolean, leaving supplicant/AP negotiation and
 driver/firmware state inconsistent.
 
-PMF itself does not rate-limit ordinary data frames. The observed throughput
-floor was a consequence of inconsistent association and peer state.
+The inconsistent state is a plausible explanation for the throughput
+regression. We have not isolated the firmware mechanism behind the low rate.
 
 ## Patch
 
@@ -60,8 +65,10 @@ separate from the binary compatibility of the coral-tested Magisk payload.
 
 ## Why both peers are required
 
-An earlier Google qcacld change used station MFPC alone. Lineage later reverted
-that change on redbull after a WPA2-PSK throughput regression. On this legacy
+An earlier [Google qcacld change](https://android.googlesource.com/kernel/msm-modules/qcacld/+/f8bf11125abeb93e7aaadb5f06f16482fea9fe1f)
+used station MFPC alone to select peer management encryption. Lineage later
+[reverted it on redbull](https://review.lineageos.org/c/401142) after a
+WPA2-PSK throughput regression. Its specific cause is unconfirmed. On this legacy
 coral path, the later AP-capability clearing branch cannot correct the optional
 case because it is itself conditioned on required-only `MFPEnabled`.
 
@@ -70,7 +77,7 @@ entering the PMF path on a legacy AP that does not advertise MFPC. Modern
 Qualcomm connection-manager code independently follows the same intersection
 model before encoding BIP and RSN length.
 
-## Device validation
+## LineageOS 23.2 device validation
 
 | Scenario | Beacon state | Transport | Results (Mbit/s) |
 |---|---|---|---:|
@@ -94,7 +101,7 @@ causal evidence is the same-endpoint A-B-A plus the disappearance of the fixed
 bad state after the patch. The physical MFPR=1 test closes the Required-mode
 regression boundary.
 
-## Build and source status
+## LineageOS 23.2 build and source history
 
 - Device-matching runtime source baseline:
   `9a2ea17c379a62b4044efee9de9a14143d9bbcfa` plus the same three functional
@@ -103,7 +110,7 @@ regression boundary.
 - Review-build baseline:
   `a8083f0fd30e62c1a765826cd973b73c093b8601`. Its `wlan.ko` build succeeded,
   but that object was not loaded on a device.
-- Current LineageOS 23.2 candidate baseline:
+- Historical LineageOS 23.2 candidate baseline:
   `d5e735b330888123bac951d8305edc8f6828bb17`.
 - Both target blobs are byte-identical across those baselines.
 - Stable patch-id: `f8771d3956576297d8dea872e27b16d96fde8272`.
@@ -137,16 +144,14 @@ regression boundary.
   See the
   [sanitized Windows runtime summary](evidence/windows-softap-v1.1-runtime-summary.txt).
 
-This distinction remains intentional: the historical 9a2ea17c Magisk payload
-and the newer d5e735b3 source-head DSU are separate runtime baselines. The
-former validates the packaged in-place module path; the latter now validates
-clean application, all build paths, exact boot/load identity and runtime Wi-Fi
-behavior for the current source head.
+The `9a2ea17c` Magisk payload and the `d5e735b3` DSU are separate runtime
+baselines. The former exercised the in-place module upgrade. The latter
+covered the source build, boot identity and Wi-Fi behavior for that revision.
 
-## Module preview
+## Historical v1.1 module preview
 
-The GitHub Release packages the already device-tested object, not an untested
-`d5e735b3` rebuild. The public support scope remains Pixel 4 XL (`coral`), but
+The v1.1 GitHub Release packages the device-tested `9a2ea17c` object.
+The public support scope remains Pixel 4 XL (`coral`), but
 v1.1 does not gate on codename, ROM name/version or Android Build ID. A profile
 is eligible on the same exact `uname -r`; activation then requires vendor,
 captured-stock and patched vermagic to agree, the patched payload hash to match,
@@ -174,7 +179,6 @@ not the PMF root cause. See [XDA_FIELD_REPORTS.md](XDA_FIELD_REPORTS.md).
 
 ## Requested review
 
-Please review whether all optional-PMF association paths that consume these
-fields now share one negotiated condition, and whether a separate follow-up is
-needed for roaming/RSO. The initial change deliberately leaves roaming state
-untouched because it lacks an equivalent controlled test matrix.
+Please review the MFPC checks in the shared join and reassociation path.
+The patch leaves the roam-offload configuration and stored profile flags
+untouched. Host roaming and firmware offload still need separate testing.

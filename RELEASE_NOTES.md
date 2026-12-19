@@ -2,14 +2,26 @@
 
 The Pixel 4 XL Magisk candidate adds LineageOS 24.0 / Android 17 kernels
 `4.14.357-openela-g93beaa9a9117` and `4.14.357-openela-g28f9290ae067`.
-It retains LineageOS 23.2 kernel `4.14.357-openela-g9a2ea17c379a`. The
-three qcacld changes are unchanged. See [Android 17 validation](docs/ANDROID17.md)
-for the scope of testing on this version.
+It retains LineageOS 23.2 kernel `4.14.357-openela-g9a2ea17c379a`.
+Each profile uses the same three qcacld changes.
+
+- **December Android 17** (`g93beaa9a9117`) passed the rc2 boot checks and
+  eight physical hotspot combinations across 2.4 and 5 GHz. On the 5 GHz
+  WPA2/WPA3 transition hotspot with PSK and optional PMF, median LAN throughput
+  was 382.05 Mbit/s down and 443.38 Mbit/s up.
+- **Earlier Android 17** (`g28f9290ae067`) passed host build and ABI checks
+  only for rc2. The **LineageOS 23.2** driver retains its v1.1 device coverage.
+- Some independent HTTPS checks timed out, including on the original
+  network. Four of six Wi-Fi toggles selected the original saved network
+  first. Explicitly selecting the test hotspot then succeeded each time.
+  See the [Android 17 test report](docs/ANDROID17.md) and
+  [per-round data](docs/evidence/android17-rc2-hotspot.csv).
 
 Install the ZIP in booted Android to replace an earlier preview or rc1.
 Magisk captures the current vendor driver for rollback. After a kernel
 change, reinstall a compatible ZIP even if the old installation still appears
-in Magisk. See [installation](docs/INSTALL.md) and [rollback](docs/ROLLBACK.md).
+in Magisk. Verify the ZIP against `SHA256SUMS` and keep a working recovery
+path. See [installation](docs/INSTALL.md) and [rollback](docs/ROLLBACK.md).
 
 # Historical release v1.1.0-preview1
 

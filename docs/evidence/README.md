@@ -132,7 +132,7 @@ evidence, so they only corroborate the existence of similar field symptoms.
 - [Minimal LineageOS qcacld patch](../../patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff)
 - [Prepared Gerrit commit message](../../patches/GERRIT_COMMIT_MESSAGE.txt)
 - [Gerrit submission notes](../GERRIT_SUBMISSION.md)
-- [Current v1.1 Preview Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.1.0-preview1)
+- [v1.1 Preview Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.1.0-preview1)
 - [Immutable v1.0 Preview Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.0.0-preview1)
 - [Release checksums](../../SHA256SUMS) and [verification script](../../scripts/verify-release.sh)
 - [Evidence-file checksums](SHA256SUMS)

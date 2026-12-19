@@ -3,11 +3,11 @@
 这是 Google Pixel 4 XL (`coral`) 的 qcacld 3.0 可选 PMF 修复模块。
 Magisk 包 `v1.2.0-rc2` 支持以下三个内核，安装前请核对 `uname -r`。
 
-| LineageOS | 内核版本 |
-|---|---|
-| 24.0（Android 17） | `4.14.357-openela-g93beaa9a9117` |
-| 24.0（Android 17） | `4.14.357-openela-g28f9290ae067` |
-| 23.2 | `4.14.357-openela-g9a2ea17c379a` |
+| LineageOS | 内核版本 | 验证范围 |
+|---|---|---|
+| 24.0（Android 17） | `4.14.357-openela-g93beaa9a9117` | rc2 已在 coral 上启动并完成实体热点测试 |
+| 24.0（Android 17） | `4.14.357-openela-g28f9290ae067` | rc2 仅完成主机编译与 ABI 检查 |
+| 23.2 | `4.14.357-openela-g9a2ea17c379a` | 沿用 v1.1 已实测的驱动 |
 
 新版沿用模块 ID `coral_wifi_pmf_driver_fix`，可从 rc1 原位升级。
 系统更新更换内核或原厂 WLAN 驱动后，请在 Android 启动完成后通过 Magisk
@@ -27,8 +27,8 @@ Magisk 包 `v1.2.0-rc2` 支持以下三个内核，安装前请核对 `uname -r`
 三个驱动判定：PMF 明确 required，或 station 与 AP 同时发布
 MFPC 时，使用一致的管理帧加密、BIP 和 RSN IE 长度状态。
 
-修复不会关闭 PMF，不会削弱 PMF Required，不包含 SSID 白名单，
-也不改动漫游/RSO 状态。
+修复保留 PMF Required 行为，不改动漫游卸载配置。主机发起的重新关联
+也会经过这段代码，漫游场景仍待实测。
 
 实机回归包括：
 
@@ -75,7 +75,11 @@ stock，再尝试当前 vendor 对象。
 树的机型维护者可以自行审核、适配并为本机内核编译。这种源码
 可迁移性不代表 coral 预编译 `wlan.ko` 是通用二进制文件。
 
-精确 `d5e735b3` 源码已通过独立内核、LineageOS 产品 `m kernel`、
+[LineageOS Gerrit 补丁](docs/GERRIT_SUBMISSION.md)以 `lineage-24.0`
+的 `ac0306ac85b1` 为基线。它和本次实测的 `93beaa9a9117` 使用相同的
+qcacld 源码，但内核配置有差异。请勿混用两者的预编译驱动。
+
+历史 LineageOS 23.2 基线 `d5e735b3` 已通过独立内核、LineageOS 产品 `m kernel`、
 完整产品构建和四分区 DSU 的构建/AVB/压缩包完整性检查。
 该新内核/`wlan.ko` 组合和 DSU 已在 coral 上以 single-boot
 方式完成实机启动；内核、vendor WLAN 哈希/vermagic、加载 Build ID、
