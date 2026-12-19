@@ -7,6 +7,12 @@ on `lineage-24.0`. The December 20 review base is
 The [device entry](https://github.com/LineageOS/lineage_wiki/blob/main/_data/devices/coral.yml)
 lists the kernel and branch.
 
+[Change 523169](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) is public for review.
+[Patch Set 2](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169/2) added the live device test results and AI attribution.
+Its source tree is identical to the one tested. The
+[review comment](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169#message-1290f2f2888b4b79d11148a63496df5eecd781c0)
+explains the checks, reconnect observations and limits.
+
 ## Patch scope
 
 The [three-hunk diff](../patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff)

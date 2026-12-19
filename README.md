@@ -104,7 +104,8 @@ claimed.
 
 ## Upstream status
 
-The [Gerrit target](docs/GERRIT_SUBMISSION.md) is `lineage-24.0` at
+[Gerrit change 523169](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169)
+targets `lineage-24.0` at
 [`ac0306ac85b1`](https://github.com/LineageOS/android_kernel_google_msm-4.14/commit/ac0306ac85b102ec1cfea5d43d7cba8c6a9ebb0a).
 The [mainline runtime report](docs/LINEAGE24_KERNEL_TEST.md) covers the
 standalone build and a one-time boot of the patched kernel and matching

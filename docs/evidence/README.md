@@ -37,7 +37,7 @@ The table below covers LineageOS 23.2 work.
 | Is the impact visible in an ordinary browser test? | Fast.com: `27` before and `710` after | User-visible illustration only; separate sessions | [Screenshots and limits](#fastcom-illustration) |
 | Did other LineageOS users report related symptoms? | Roughly `10-13` down while peers reached much higher rates, plus AP-specific failures | Independent field symptoms, not PMF causation | [XDA review with counterevidence](../XDA_FIELD_REPORTS.md) |
 | What changed in the driver? | Three conditions in two qcacld files | Reviewable root-cause repair | [Maintainer report](../MAINTAINER_REPORT.md), [minimal diff](../../patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff) |
-| How is it proposed and packaged? | Gerrit draft plus fail-closed Magisk preview | Review and hobbyist validation path | [Gerrit notes](../GERRIT_SUBMISSION.md), [commit-message draft](../../patches/GERRIT_COMMIT_MESSAGE.txt), [v1.1 Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.1.0-preview1) |
+| How is it proposed and packaged? | [Gerrit 523169](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) and Magisk preview | Review and hobbyist validation path | [Gerrit notes](../GERRIT_SUBMISSION.md), [commit-message draft](../../patches/GERRIT_COMMIT_MESSAGE.txt), [v1.1 Release](https://github.com/noahhhi/coral-wifi-pmf-fix/releases/tag/v1.1.0-preview1) |
 
 ## Controlled Wi-Fi and local-script evidence
 

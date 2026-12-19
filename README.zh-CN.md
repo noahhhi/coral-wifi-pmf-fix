@@ -75,7 +75,7 @@ stock，再尝试当前 vendor 对象。
 树的机型维护者可以自行审核、适配并为本机内核编译。这种源码
 可迁移性不代表 coral 预编译 `wlan.ko` 是通用二进制文件。
 
-[LineageOS Gerrit 补丁](docs/GERRIT_SUBMISSION.md)以 `lineage-24.0`
+[LineageOS Gerrit 523169](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) 已公开送审。补丁以 `lineage-24.0`
 的 `ac0306ac85b1` 为基线。已在 Pixel 4 XL 临时启动编译出的内核，
 加载同一次构建的 WLAN 驱动，并通过系统读取两者的 Build ID。
 详见[主线内核实测记录](docs/LINEAGE24_KERNEL_TEST.md)。
