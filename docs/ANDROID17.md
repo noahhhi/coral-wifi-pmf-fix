@@ -1,5 +1,9 @@
 # Android 17 on Pixel 4 XL
 
+The [mainline kernel test](LINEAGE24_KERNEL_TEST.md) covers a later boot
+of the patched `ac0306ac85b1` kernel. This page documents the rc2 Magisk
+profiles and their separate validation on the installed system.
+
 The v1.2.0-rc2 ZIP carries two LineageOS 24.0 builds and the earlier
 LineageOS 23.2 profile. Magisk selects one kernel release at installation and
 saves a verified copy of the phone's current vendor driver for that profile.

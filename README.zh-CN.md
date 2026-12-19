@@ -76,9 +76,10 @@ stock，再尝试当前 vendor 对象。
 可迁移性不代表 coral 预编译 `wlan.ko` 是通用二进制文件。
 
 [LineageOS Gerrit 补丁](docs/GERRIT_SUBMISSION.md)以 `lineage-24.0`
-的 `ac0306ac85b1` 为基线，已通过独立内核和模块编译，未刷入手机。
-它和本次实测的 `93beaa9a9117` 使用相同的
-qcacld 源码，但内核配置有差异。请勿混用两者的预编译驱动。
+的 `ac0306ac85b1` 为基线。已在 Pixel 4 XL 临时启动编译出的内核，
+加载同一次构建的 WLAN 驱动，并通过系统读取两者的 Build ID。
+详见[主线内核实测记录](docs/LINEAGE24_KERNEL_TEST.md)。
+原来的 rc2 模块适配 `93beaa9a9117` 等三个内核，测试用的主线驱动不在 ZIP 中。
 
 历史 LineageOS 23.2 基线 `d5e735b3` 已通过独立内核、LineageOS 产品 `m kernel`、
 完整产品构建和四分区 DSU 的构建/AVB/压缩包完整性检查。

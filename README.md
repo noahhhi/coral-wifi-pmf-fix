@@ -106,8 +106,10 @@ claimed.
 
 The [Gerrit target](docs/GERRIT_SUBMISSION.md) is `lineage-24.0` at
 [`ac0306ac85b1`](https://github.com/LineageOS/android_kernel_google_msm-4.14/commit/ac0306ac85b102ec1cfea5d43d7cba8c6a9ebb0a).
-The patched 24.0 base passed a standalone kernel and module build. It
-shares the entire qcacld source tree with the December device build.
+The [mainline runtime report](docs/LINEAGE24_KERNEL_TEST.md) covers the
+standalone build and a one-time boot of the patched kernel and matching
+WLAN module on coral. The earlier rc2 tests used the December device
+kernel. Both bases share the entire qcacld source tree.
 The same three-hunk diff applies cleanly to both Android 17 kernels above and to
 `LineageOS/android_kernel_google_msm-4.14` `lineage-23.2` at
 `d5e735b330888123bac951d8305edc8f6828bb17`. Its target blobs are identical to

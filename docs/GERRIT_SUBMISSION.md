@@ -40,15 +40,19 @@ The kernel's `checkpatch.pl` reported zero errors, zero warnings and four
 checks on the functional diff, all for existing CamelCase names. The build
 retained Kconfig and host-tool warnings. The 482 WLAN export warnings match
 the December build. The import CRC table also matches, but kernel releases
-differ. These artifacts were never installed and are excluded from the
-Magisk ZIP. The Android 17 physical tests used the device-matched build.
+differ. A [one-time boot](LINEAGE24_KERNEL_TEST.md) exercised the patched
+kernel and its own WLAN driver. Neither artifact is included in the rc2 ZIP.
 
 ## Evidence for review
+
+- [Mainline boot and physical Wi-Fi tests](LINEAGE24_KERNEL_TEST.md) on
+  `ac0306ac85b1` plus the patch, including the live kernel and WLAN Build IDs,
+  test methods, limitations and AI assistance disclosure.
 
 - [Stock control on LineageOS 23.2](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a6c42e87e701fd77b8009fe111cc486e2d4cabbf/docs/evidence/controlled-a-b-a.txt).
   The same endpoint measured 27.03, 216.51 and 25.50 Mbit/s as optional
   PMF was enabled, disabled and restored.
-- [Patched Android 17 runs](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a6c42e87e701fd77b8009fe111cc486e2d4cabbf/docs/ANDROID17.md#physical-windows-hotspot-tests)
+- [Earlier Android 17 rc2 runs](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a6c42e87e701fd77b8009fe111cc486e2d4cabbf/docs/ANDROID17.md#physical-windows-hotspot-tests)
   and [per-round measurements](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a6c42e87e701fd77b8009fe111cc486e2d4cabbf/docs/evidence/android17-rc2-hotspot.csv).
   The phone ran `93beaa9a9117` plus the patch. That revision and the Gerrit
   base share the same qcacld tree, `0091cb670a7d4f1029d4379bbf16ee829e34152d`.
@@ -62,18 +66,13 @@ The shared host join code can run during reassociation. Roaming and
 firmware offload still need separate testing. No throughput claim extends
 to another device or kernel.
 
-## Draft workflow
+## Patch sets and review
 
 Follow the [LineageOS submission guide](https://github.com/LineageOS/lineage_wiki/blob/main/pages/how-tos/submitting_to_gerrit.md).
 The contributor must accept the applicable agreement and use a registered
 Gerrit email. The [older 23.2 message](../patches/GERRIT_COMMIT_MESSAGE.txt)
-records the earlier DSU work. For 24.0, separate the build result above from
-the device tests on the December kernel. Keep one Change-Id for successive
-patch sets of the same review. A separate submission needs a fresh Change-Id.
-
-Use the [Gerrit upload options](https://review.lineageos.org/Documentation/user-upload.html#private)
-`private,wip,notify=NONE` when preparing a private draft. WIP alone does
-not make a change private. Verify the branch, parent, two changed paths,
-private flag and WIP flag before sharing it. Keep reviewers off the draft.
-For a later public review, the coral maintainers listed by the wiki are
-`mikeioannina` and `npjohnson`. Link the evidence in the review comment.
+records the earlier DSU work. Keep one Change-Id for successive patch sets
+of the same review. The coral maintainers listed by the wiki use the
+Gerrit accounts [mikeioannina](https://review.lineageos.org/accounts/mikeioannina)
+and [njohnson](https://review.lineageos.org/accounts/njohnson).
+See the [LineageOS attribution guidance](https://github.com/LineageOS/charter/blob/9ee719ec4a84fb72cbc04725e55c0da833fe6db6/ai-coding-assistants.md#attribution).

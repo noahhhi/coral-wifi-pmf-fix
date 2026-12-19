@@ -1,0 +1,75 @@
+LineageOS 24.0 kernel and WLAN validation, 2026-12-20
+Pixel 4 XL, Android 17, LineageOS 24.0-20261205, temporary kernel and WLAN test
+Kernel release 4.14.357-openela-gac0306ac85b1-dirty
+WLAN GNU Build ID b2183abb8ddab62a395e4407cbb9d5aabe6578bf
+Windows 11, Qualcomm FastConnect 7800, temporary mobile hotspot, wired upstream
+
+See lineage24-kernel-hotspot.csv for receiver rates per round. Each series
+checked the currently associated BSSID, frequency and phone security before
+the run and after each transfer. The start and post-round scans confirmed
+the AP RSN capabilities. Each case used a separate temporary test profile.
+
+series,rounds,seconds_per_direction,scan_checks,maximum_scan_age_ms,android_validated_checks,peak_thermal_status
+M5,3,10,4,77,4,0
+S5,3,10,4,70,4,0
+M2,3,10,4,510,4,0
+S2,3,10,4,90,4,0
+P5,3,6,4,94,4,0
+P2,3,6,4,47,4,0
+M5S,3,6,4,847,4,0
+M2S,3,6,4,574,3,0
+M5R,3,10,4,587,1,0
+
+Wi-Fi off/on cycles. Original denotes the existing personal network.
+The initial selection time measures polling until association and IPv4.
+If the first network was original, the test explicitly selected the hotspot.
+The remaining fields describe the final association to the test hotspot.
+
+series,cycle,initial_network,seconds_to_initial_address,resume_down_mbit_s,same_hotspot_bssid,phone_security,rsn_caps,frequency_mhz,scan_age_ms,android_validated,https_204
+M5,1,original,1.7,not-tested,yes,PSK,0x0080,5745,47,yes,yes
+M5,2,target,1.2,not-tested,yes,PSK,0x0080,5745,30,yes,yes
+M5,3,target,2.2,not-tested,yes,PSK,0x0080,5745,27,no,no
+S5,1,original,2.7,298.87,yes,SAE,0x00c0,5745,0,yes,no
+S5,2,original,2.2,300.52,yes,SAE,0x00c0,5745,20,yes,no
+S5,3,original,2.1,298.2,yes,SAE,0x00c0,5745,84,yes,yes
+M5R,1,original,2.2,298.18,yes,PSK,0x0080,5745,104,yes,no
+M5R,2,target,1.7,134.27,yes,PSK,0x0080,5745,104,no,yes
+M5R,3,target,22.8,311.82,yes,PSK,0x0080,5745,40,yes,yes
+
+Independent internet probes. The same IPv4 HTTPS request to the
+connectivitycheck.gstatic.com generate_204 endpoint used wlan0 and an
+eight-second timeout. A no means the probe did not return HTTP 204.
+Android validation and this request are distinct observations.
+
+series,android_before,https_204_before,android_after,https_204_after
+M5,yes,no,other-network,not-run
+S5,yes,no,yes,yes
+M2,yes,yes,yes,yes
+S2,yes,no,yes,no
+P5,yes,no,yes,no
+P2,yes,no,yes,yes
+M5S,yes,yes,yes,yes
+M2S,yes,yes,yes,no
+M5R,no,yes,yes,yes
+
+The first M5 series completed all three transfer pairs. After the third
+reassociation, Android left the unvalidated test network for the original
+network before the final HTTPS check. The supplicant logged a locally
+generated disconnect, reason 3. M5R is a separate run with the same AP
+policy. For S5 and M5R each reconnect included a two-second, two-stream
+download before the HTTPS check. All other rates used four TCP streams.
+
+The first WPA3-only rejoin sequence was interrupted when USB moved
+between host ADB transports. One completed observation at that point
+was excluded. The S5 rows above are the full three-cycle rerun.
+The longest observed initial reconnect was 22.8 s. No cause was isolated.
+
+One-time boot and restore
+Kernel Build ID a95d7a5702bdf4d14a3afbf31479afa81aa39376
+Boot success at 25.75 s, pending marker cleared at 25.76 s.
+Live WLAN Build ID matched b2183abb8ddab62a395e4407cbb9d5aabe6578bf.
+All 27 original vendor modules passed import CRC checks (2,555 records).
+The original kernel and rc2 WLAN IDs matched after normal reboot.
+The original boot partition and vendor WLAN hashes matched before and after.
+The original Wi-Fi connection was validated and returned HTTP 204 both
+after the hotspot tests and again after the return to the installed kernel.

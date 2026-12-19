@@ -2,7 +2,8 @@
 
 [Evidence index](evidence/README.md) | [Maintainer report](MAINTAINER_REPORT.md)
 
-For LineageOS 24.0, see the [Android 17 validation record](ANDROID17.md).
+For LineageOS 24.0, see the [kernel and driver boot test](LINEAGE24_KERNEL_TEST.md)
+and the [Android 17 Magisk validation record](ANDROID17.md).
 The measurements below are from LineageOS 23.2.
 
 ## Interpretation rules

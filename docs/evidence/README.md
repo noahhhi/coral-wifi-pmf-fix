@@ -16,8 +16,12 @@ benchmarks.
 
 ## Evidence map
 
-For Android 17, see the [physical hotspot tests](../ANDROID17.md#physical-windows-hotspot-tests)
-and [per-round data](android17-rc2-hotspot.csv). The earlier
+For Android 17, see the [mainline kernel boot](../LINEAGE24_KERNEL_TEST.md),
+[per-round rates](lineage24-kernel-hotspot.csv) and
+[reconnect and network checks](lineage24-kernel-hotspot-checks.txt).
+For rc2 on the December device kernel, see the
+[physical hotspot tests](../ANDROID17.md#physical-windows-hotspot-tests)
+and [rc2 measurements](android17-rc2-hotspot.csv). The earlier
 [desktop test report](../ANDROID17.md#follow-up-desktop-tests) and
 [lab results](android17-rc2-lab.txt) cover the non-PMF network and simulations.
 The table below covers LineageOS 23.2 work.
