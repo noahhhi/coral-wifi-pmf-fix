@@ -1,0 +1,62 @@
+Android 17 rc2 mobile hotspot follow-up, 2026-12-19 to 2026-12-20
+Pixel 4 XL, Android 17, LineageOS 24.0-20261205, Magisk 1.2.0-rc2
+Kernel release 4.14.357-openela-g93beaa9a9117
+WLAN GNU Build ID 937a07d21b0576dd584edebd6d266596f2def736
+Windows 11, Qualcomm FastConnect 7800, temporary mobile hotspot, wired upstream
+
+See android17-rc2-hotspot.csv for receiver rates per round. Each series
+checked the currently associated BSSID, frequency and phone security before
+the run and after each transfer. The start and post-round scans confirmed
+the AP RSN capabilities. The two 5 GHz transition PSK series share the same
+test profile. M5-local used a local path only. M5-post is one follow-up run.
+
+series,rounds,seconds_per_direction,scan_checks,maximum_scan_age_ms,android_validated_checks,peak_thermal_status
+M5-local,3,10,4,100,0,0
+M5-post,1,10,2,184,2,1
+S5,3,10,4,100,4,1
+M2,3,10,4,67,4,0
+S2,3,10,4,90,4,0
+P5,3,6,4,94,4,1
+P2,3,6,4,184,4,0
+M5S,3,6,4,47,3,0
+M2S,3,6,4,90,4,0
+
+Wi-Fi off/on cycles. Original denotes the existing personal network.
+The initial selection time measures polling until association and IPv4.
+If the first network was original, the test explicitly selected the hotspot.
+The remaining fields describe the final association to the test hotspot.
+
+series,cycle,initial_network,seconds_to_initial_address,same_hotspot_bssid,phone_security,rsn_caps,frequency_mhz,scan_age_ms,android_validated,https_204
+M5,1,original,2.8,yes,PSK,0x0080,5745,20,yes,yes
+M5,2,target,2.6,yes,PSK,0x0080,5745,20,no,yes
+M5,3,target,5.8,yes,PSK,0x0080,5745,74,yes,yes
+S5,1,original,1.7,yes,SAE,0x00c0,5745,14,yes,no
+S5,2,original,1.7,yes,SAE,0x00c0,5745,60,yes,yes
+S5,3,original,1.7,yes,SAE,0x00c0,5745,20,yes,no
+
+Independent internet probes. The same IPv4 HTTPS request to the
+connectivitycheck.gstatic.com generate_204 endpoint used wlan0 and an
+eight-second timeout. A no means the probe did not return HTTP 204.
+Android validation and this request are distinct observations.
+
+series,android_before,https_204_before,android_after,https_204_after
+S5,yes,no,yes,yes
+M2,yes,no,yes,no
+S2,yes,no,yes,no
+P5,yes,yes,yes,yes
+P2,yes,yes,yes,yes
+M5S,no,no,yes,yes
+M2S,yes,yes,yes,yes
+
+A control request on the pre-existing network also timed out with curl
+exit code 28 while Android marked that connection validated. No WAN
+throughput or internet reliability conclusion is drawn from the LAN runs.
+
+Final checks after stopping the test hotspot
+The original 5240 MHz BSSID and saved profile list matched the starting
+state. Android validated the original connection. No temporary test profiles
+or iperf processes remained. The phone-side helper was removed. Windows
+test NAT and forwarding were removed and wired Ethernet stayed up.
+The patched Build ID and local fallback still matched. No pending or
+disable marker was present. The final kernel log check found no matching
+WLAN fatal, heartbeat failure, subsystem restart or symbol mismatch lines.

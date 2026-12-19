@@ -14,6 +14,12 @@ Magisk 包 `v1.2.0-rc2` 支持以下三个内核，安装前请核对 `uname -r`
 重新安装匹配的 ZIP，确保重新保存原厂回退副本。只打开旧模块的开关无法更新副本。
 详见 [Android 17 构建和验证记录](docs/ANDROID17.md)。
 
+在 `g93beaa9a9117` 上，Pixel 4 XL 已通过 Windows 实体热点的双频测试，
+覆盖 WPA2、WPA3 和过渡模式下的 PSK、SAE。5 GHz 过渡热点广播可选 PMF，
+手机使用 PSK 时三轮局域网下行中位数为 382.05 Mbit/s，上行为 443.38 Mbit/s。
+部分外网连通性检查超时。详见[每轮测速数据](docs/evidence/android17-rc2-hotspot.csv)
+和[重连及联网记录](docs/evidence/android17-rc2-hotspot-checks.txt)。
+
 ## LineageOS 23.2 历史测试
 
 已复现的问题是：同一手机、BSSID 和局域网端点下，optional PMF

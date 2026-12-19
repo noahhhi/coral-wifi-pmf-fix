@@ -16,9 +16,11 @@ benchmarks.
 
 ## Evidence map
 
-For Android 17, see the [rc2 desktop test report](../ANDROID17.md#follow-up-desktop-tests)
-and [sanitized measurements](android17-rc2-lab.txt). The table below covers
-earlier LineageOS 23.2 work.
+For Android 17, see the [physical hotspot tests](../ANDROID17.md#physical-windows-hotspot-tests)
+and [per-round data](android17-rc2-hotspot.csv). The earlier
+[desktop test report](../ANDROID17.md#follow-up-desktop-tests) and
+[lab results](android17-rc2-lab.txt) cover the non-PMF network and simulations.
+The table below covers LineageOS 23.2 work.
 
 | Question | Path and result (Mbit/s) | What it establishes | Primary evidence |
 |---|---|---|---|

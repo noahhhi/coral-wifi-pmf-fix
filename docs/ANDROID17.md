@@ -63,18 +63,16 @@ Receiver throughput on the phone's 5240 MHz, 80 MHz connection was as follows.
 
 Each fresh associated scan showed PSK and RSN capabilities `0x000c`
 (`MFPC=0`, `MFPR=0`). These samples check legacy connectivity only.
-The reboot and single stock sample limit comparisons. The Android 17 run
-did not exercise optional or required PMF. The older Android 17 profile
-received host checks only during this update.
+The reboot and single stock sample limit comparisons. See the
+[physical hotspot tests](#physical-windows-hotspot-tests) for the later
+PMF-capable networks. The older Android 17 profile received host checks only.
 
 ## Follow-up desktop tests
 
 The [sanitized results](evidence/android17-rc2-lab.txt) separate the Pixel
-data path from two simulations. Windows reported error 5023 on its physical
-Wi-Fi adapter and could not start a mobile hotspot. The Pixel therefore used
-the existing dual-band network. Both associated beacons advertised PSK with
-`MFPC=0` and `MFPR=0`. Testing the Android 17 driver on a physical PMF-capable
-AP remains open.
+data path from two simulations. During this first run Windows reported error
+5023 on its physical Wi-Fi adapter. The Pixel used the existing dual-band
+network. Both associated beacons advertised PSK with `MFPC=0` and `MFPR=0`.
 
 **Pixel 4 XL and a wired desktop.** A separate iperf3 run used four TCP
 streams for ten seconds per direction. The following values are receiver
@@ -121,6 +119,67 @@ cases, 24 changed as intended for an optional station and a capable AP, 60
 kept the same accepted result and 24 remained incompatible. ASan and UBSan
 reported no errors in these cases. These checks cover driver decisions with
 synthetic PSK inputs. They do not measure radio throughput.
+
+## Physical Windows hotspot tests
+
+On December 19–20, 2026, the Pixel 4 XL running rc2 on `g93beaa9a9117`
+connected to a Windows 11 hotspot after the desktop had restarted. The host
+used its Qualcomm FastConnect 7800 and a wired upstream. The
+[per-round results](evidence/android17-rc2-hotspot.csv) record the security
+type reported by Android, RSN capability bits from fresh scans of the
+associated BSSID and receiver throughput from four TCP streams.
+
+The 5 GHz WPA2/WPA3 transition AP advertised PSK and SAE with `MFPC=1`,
+`MFPR=0`. With Android reporting PSK, the three downloads reached
+342.31 / 382.05 / 407.99 Mbit/s. The earlier sustained 25 Mbit/s symptom
+did not appear in these samples. They establish connectivity and throughput
+on the patched driver. There was no stock control on this hotspot, and the
+beacon alone cannot establish which individual management frames were protected.
+
+Each cell below gives the median down to the Pixel / up from the Pixel
+in Mbit/s for three runs. The 5 GHz AP used 5745 MHz and 80 MHz channels.
+The 2.4 GHz AP used 2462 MHz and 20 MHz channels. The duration column
+applies to each direction. Different durations, signal levels and rate
+adaptation limit comparisons across rows.
+
+| Hotspot | Phone | AP PMF | Seconds | 5 GHz | 2.4 GHz |
+|---|---|---|---:|---:|---:|
+| WPA2/WPA3 | PSK | Optional | 10 | 382.05 / 443.38 | 85.61 / 61.35 |
+| WPA3 | SAE | Required | 10 | 366.99 / 390.08 | 59.46 / 66.28 |
+| WPA2 | PSK | Disabled | 6 | 229.40 / 250.18 | 101.77 / 66.27 |
+| WPA2/WPA3 | SAE | Optional | 6 | 398.40 / 498.83 | 97.83 / 67.01 |
+
+The AP advertised RSN capabilities `0x0080` in transition mode, `0x00c0`
+in WPA3-only mode and `0x0000` in WPA2-only mode. The Pixel reported zero
+TCP retransmissions across all 25 uploads including the follow-up. The
+Windows client did not supply retransmit counts for downloads.
+
+### Connection setup and checks
+
+Windows did not issue a DHCP lease on the first attempt. Each temporary
+Wi-Fi profile used a static IPv4 address. The first three 5 GHz transition
+rounds used local traffic before upstream forwarding was available.
+For internet checks, the desktop temporarily enabled forwarding on the
+hotspot interface and used a NAT rule scoped to the single test IP.
+The extra `M5-post` row records a separate transfer after reconnecting and
+validating the network. LAN measurements do not establish WAN throughput.
+
+We toggled Wi-Fi three times for each of the first two 5 GHz rows. Android
+automatically chose the transition hotspot twice and the WPA3-only hotspot
+zero times. In the other four cycles Android chose the original saved
+network first. Explicitly selecting the test hotspot then succeeded in all
+four. All six final associations matched the intended BSSID, security type
+and RSN flags.
+
+The [validation log](evidence/android17-rc2-hotspot-checks.txt) separates
+Android's network validation from independent HTTPS checks. Some requests
+failed to return HTTP 204, including on the original network. The gateway
+also did not answer ICMP echo during initial checks even when the TCP
+transfers worked. Internet reliability remains inconclusive.
+
+After cleanup, the original saved network list and 5240 MHz BSSID matched
+the pre-test state. The patched driver remained active. No WLAN fatal or
+restart event was found in the checked kernel log.
 
 ## Rebuilding the December profile
 
