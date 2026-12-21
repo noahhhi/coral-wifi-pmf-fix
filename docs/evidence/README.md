@@ -5,6 +5,14 @@ optional-PMF throughput fix. It connects the user-visible Wi-Fi result, the
 controlled local tests, the physical PMF Required gate, independent field
 reports, the root-cause analysis and the release artifacts.
 
+## Firmware follow-up
+
+[Pixel 4 XL firmware messages](pmf-ba-trace.txt) and
+[five fresh associations](pmf-ba-events.csv) show Block Ack negotiation
+failures with optional PMF on the stock driver. See
+[the event definitions and controls](../PMF_THROUGHPUT.md#block-ack-on-the-pixel-4-xl).
+These are separate from the 48 transfers below.
+
 ## Evidence boundary
 
 The [Android 17 driver comparison](../PMF_THROUGHPUT.md) uses one phone,

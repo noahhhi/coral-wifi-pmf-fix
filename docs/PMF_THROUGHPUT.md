@@ -1,12 +1,59 @@
 # Why optional PMF slowed Wi-Fi on a Pixel 4 XL
 
-[Patch notes and results](https://noahhhi.github.io/coral-wifi-pmf-fix/optional-pmf.html) · [All transfers](evidence/pmf-usb-crossover.csv) · [Related cases and upstream code](PMF_RELATED_CASES.md) · [Merged fix](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169/3)
+[Patch notes and results](https://noahhhi.github.io/coral-wifi-pmf-fix/optional-pmf.html) · [48-transfer comparison](evidence/pmf-usb-crossover.csv) · [Related cases and upstream code](PMF_RELATED_CASES.md) · [Merged fix](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169/3)
 
 **The slowdown tracked a loss of frame aggregation.** With optional PMF on
 the same 5 GHz hotspot, the stock driver's receive counters showed about
 one MPDU per A-MPDU. With the patch, they showed about 21. The TX ratio
 rose from 1.00 to 10.57 and 7.62 in the two comparisons. The median
 reported receive link rate was 866.7 Mbit/s throughout.
+
+## Block Ack on the Pixel 4 XL
+
+**The stock driver failed Block Ack setup with optional PMF.** Across
+two runs, the firmware logged 87 ADDBA request sends and 87 failed
+negotiations. Both patched runs and the stock PMF-off control each
+recorded a successful negotiation and a successful response send.
+
+[Filtered firmware log](evidence/pmf-ba-trace.txt) · [Five recording windows](evidence/pmf-ba-events.csv)
+
+| Driver | AP PMF | Requests sent | BA success | BA failure | Responses sent | Down / up (Mbps) |
+|---|---|---:|---:|---:|---:|---:|
+| patched | optional | 1 | 1 | 0 | 1 | 632.2 / 575.7 |
+| stock | optional | 44 | 0 | 44 | 0 | 16.1 / 40.1 |
+| stock | off | 1 | 1 | 0 | 1 | 628.2 / 592.9 |
+| stock | optional | 43 | 0 | 43 | 0 | 17.2 / 44.0 |
+| patched | optional | 1 | 1 | 0 | 1 | 634.1 / 565.9 |
+
+These five fresh associations are separate from the 48 transfers below.
+Each 31-second recording started just before connecting to the test AP.
+The Pixel used PSK on the same Windows hotspot, BSSID and 5745 MHz
+channel at 80 MHz. For each window we ran one four-stream TCP download
+and one upload, nominally seven seconds each. Optional uses a WPA2/WPA3
+transition AP. The off control uses WPA2 only. The two optional pairs
+reverse the driver order.
+
+We read the phone's [firmware log channel](https://github.com/LineageOS/android_kernel_google_msm-4.14/blob/93beaa9a9117be69d5ee8a430af0ceaa867de9dc/drivers/staging/qca-wifi-host-cmn/utils/fwlog/dbglog_host.c#L1929-L1931)
+over USB on qcacld-3.0 `5.2.03.9H`, Wi-Fi firmware `3.2.0.9.554.1`.
+A local filter counted type-7 messages using the phone’s
+`/vendor/firmware/Data.msc` dictionary (version 839549482, SHA-256
+`06d3f26cef1f04faf724d23774e8685878f9171a6f7857899f152184ffd283a2`).
+IDs 4978, 4979, 4980 and 4994 denote request send success, negotiation
+success, negotiation failure and response send success, respectively.
+The filter counted device-wide messages for the full recording window,
+including association and background traffic. It reported no parse errors
+or receive overruns. We checked the associated BSSID during each transfer.
+These counts describe local firmware activity. They do not establish
+delivery to the peer.
+
+For uplink, the Pixel initiates setup. The firmware logged successful
+request sends followed by failed negotiations. For downlink, the AP
+initiates setup. The two stock optional windows had no response-send
+successes and an RX ratio near one. ID 4971 was absent in all five windows.
+
+The Pixel evidence establishes the local BA outcome. The
+[WCN3990 capture](PMF_RELATED_CASES.md#wcn3990-with-ath10k) shows the
+on-air protection bit and AP behavior on a different device.
 
 ## What changed on the phone
 
@@ -68,10 +115,9 @@ Exact frame counts per transmission require a radio capture.
    checks both peers for optional PMF and updates the management cipher,
    the group management suite in the RSN element and its length together.
 3. PMF protects [Block Ack setup action frames](https://github.com/LineageOS/android_kernel_google_msm-4.14/blob/ac0306ac85b102ec1cfea5d43d7cba8c6a9ebb0a/drivers/staging/qcacld-3.0/core/mac/src/pe/lim/lim_utils.c#L7135-L7157).
-   A protection mismatch could disrupt the ADDBA request or response.
-   For downloads the AP initiates setup. For uploads the phone initiates.
-   The experiment did not independently change the three patch conditions,
-   read the firmware's internal PMF state or capture ADDBA on the air.
+   The follow-up firmware logs confirm negotiation failures in the slow
+   state. The experiment changed the three patch conditions together
+   and did not measure the protection bit on the air.
 
 ## Reproduction and limits
 

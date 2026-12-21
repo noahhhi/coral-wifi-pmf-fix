@@ -1,0 +1,142 @@
+Pixel 4 XL · WLAN FW 3.2.0.9.554.1 · 22 December 2026 (UTC+8)
+Selected firmware message IDs from each 31-second window.
+Millisecond offsets are receive times relative to listener start.
+They are batched by firmware and cannot measure handshake latency.
+Each row shows offset, message ID, argument length and (for 4991) response.
+At most the first 12 instances of each ID are listed. Totals count the full window.
+No raw frames, addresses or firmware payloads are included.
+
+4971  ADDBA request dropped (protection check)
+4976  ADDBA request send started
+4978  ADDBA request send succeeded
+4979  Block Ack negotiation succeeded
+4980  Block Ack negotiation failed
+4981  Block Ack negotiation stopped
+4991  ADDBA response send started
+4994  ADDBA response send succeeded
+
+[patched1]
+  1426 ms   4976   4 B
+  1426 ms   4978   4 B
+  1676 ms   4979   4 B
+  2085 ms   4991   8 B   response=0
+  2085 ms   4994   4 B
+totals 4971=0 4976=1 4978=1 4979=1 4980=0 4981=0 4991=1 4994=1
+
+[stock1]
+  1865 ms   4976   4 B
+  1865 ms   4978   4 B
+  2404 ms   4980   4 B
+  2404 ms   4981   4 B
+  2506 ms   4976   4 B
+  2506 ms   4978   4 B
+  2609 ms   4980   4 B
+  2609 ms   4981   4 B
+  2711 ms   4976   4 B
+  2813 ms   4978   4 B
+  2830 ms   4980   4 B
+  2830 ms   4981   4 B
+  2900 ms   4976   4 B
+  2900 ms   4978   4 B
+  2902 ms   4980   4 B
+  2902 ms   4981   4 B
+  2907 ms   4976   4 B
+  2907 ms   4978   4 B
+  2914 ms   4980   4 B
+  2914 ms   4981   4 B
+  2916 ms   4976   4 B
+  2920 ms   4978   4 B
+  2920 ms   4980   4 B
+  2920 ms   4981   4 B
+  4390 ms   4976   4 B
+  4390 ms   4978   4 B
+  4554 ms   4980   4 B
+  4554 ms   4981   4 B
+  4615 ms   4976   4 B
+  4615 ms   4978   4 B
+  4734 ms   4980   4 B
+  4734 ms   4981   4 B
+  4759 ms   4976   4 B
+  4759 ms   4978   4 B
+  4861 ms   4980   4 B
+  4861 ms   4981   4 B
+  5831 ms   4976   4 B
+  5831 ms   4978   4 B
+  5939 ms   4980   4 B
+  5939 ms   4981   4 B
+  5966 ms   4976   4 B
+  5967 ms   4978   4 B
+  6047 ms   4980   4 B
+  6047 ms   4981   4 B
+  6047 ms   4976   4 B
+  6072 ms   4978   4 B
+  6090 ms   4980   4 B
+  6090 ms   4981   4 B
+totals 4971=0 4976=44 4978=44 4979=0 4980=44 4981=44 4991=0 4994=0
+
+[stock-off]
+  1822 ms   4976   4 B
+  1823 ms   4978   4 B
+  1965 ms   4979   4 B
+  2027 ms   4991   8 B   response=0
+  2027 ms   4994   4 B
+totals 4971=0 4976=1 4978=1 4979=1 4980=0 4981=0 4991=1 4994=1
+
+[stock2]
+  1415 ms   4976   4 B
+  1415 ms   4978   4 B
+  2375 ms   4980   4 B
+  2375 ms   4981   4 B
+  2500 ms   4976   4 B
+  2500 ms   4978   4 B
+  2527 ms   4980   4 B
+  2527 ms   4981   4 B
+  2630 ms   4976   4 B
+  2630 ms   4978   4 B
+  2656 ms   4980   4 B
+  2656 ms   4981   4 B
+  2722 ms   4976   4 B
+  2722 ms   4978   4 B
+  2734 ms   4980   4 B
+  2734 ms   4981   4 B
+  2743 ms   4976   4 B
+  2743 ms   4978   4 B
+  2748 ms   4980   4 B
+  2748 ms   4981   4 B
+  2757 ms   4976   4 B
+  2757 ms   4978   4 B
+  2762 ms   4980   4 B
+  2762 ms   4981   4 B
+  4293 ms   4976   4 B
+  4293 ms   4978   4 B
+  4327 ms   4980   4 B
+  4327 ms   4981   4 B
+  4327 ms   4976   4 B
+  4327 ms   4978   4 B
+  4349 ms   4980   4 B
+  4349 ms   4981   4 B
+  4349 ms   4976   4 B
+  4370 ms   4978   4 B
+  4472 ms   4980   4 B
+  4473 ms   4981   4 B
+  5644 ms   4976   4 B
+  5644 ms   4978   4 B
+  5677 ms   4980   4 B
+  5677 ms   4981   4 B
+  5677 ms   4976   4 B
+  5702 ms   4978   4 B
+  5702 ms   4980   4 B
+  5702 ms   4981   4 B
+  5718 ms   4976   4 B
+  5718 ms   4978   4 B
+  5789 ms   4980   4 B
+  5789 ms   4981   4 B
+totals 4971=0 4976=43 4978=43 4979=0 4980=43 4981=43 4991=0 4994=0
+
+[patched2]
+  1736 ms   4976   4 B
+  1741 ms   4978   4 B
+  1741 ms   4979   4 B
+  2153 ms   4991   8 B   response=0
+  2153 ms   4994   4 B
+totals 4971=0 4976=1 4978=1 4979=1 4980=0 4981=0 4991=1 4994=1

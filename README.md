@@ -15,7 +15,9 @@ and sizing the group management cipher in `csr_construct_rsn_ie()`.
 
 In the first 5 GHz comparison, median download throughput was **14.4 Mbps
 stock and 606.1 Mbps patched**. The RX MPDU/A-MPDU counter ratio rose
-from 1.00 to 20.73. [Test results](docs/PMF_THROUGHPUT.md) · [Other drivers](docs/PMF_RELATED_CASES.md)
+from 1.00 to 20.73. [Firmware logs](docs/PMF_THROUGHPUT.md#block-ack-on-the-pixel-4-xl)
+confirmed 87 failed Block Ack negotiations in two additional stock runs
+and zero failures in the patched runs. [Test results](docs/PMF_THROUGHPUT.md) · [Other drivers](docs/PMF_RELATED_CASES.md)
 
 The v1.2.0-rc2 Magisk module targets three kernel builds.
 

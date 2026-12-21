@@ -4,7 +4,10 @@ The [Pixel 4 XL tests](PMF_THROUGHPUT.md) reproduced a loss of aggregation
 under optional PMF and recovery after the driver fix. On WCN3990, an
 over-the-air trace shows an unprotected ADDBA request going unanswered.
 The [comparison](https://noahhhi.github.io/coral-wifi-pmf-fix/optional-pmf.html#addba)
-pairs that trace with the Pixel counters and the Mi MIX 2 observations.
+pairs that trace with the [Pixel firmware logs](evidence/pmf-ba-trace.txt)
+and the Mi MIX 2 observations. The Pixel logged 87 failed Block Ack
+negotiations across two stock optional-PMF windows and none in either
+patched window.
 
 All rates below are in Mbit/s from the wireless client's perspective.
 Compare results within each test.

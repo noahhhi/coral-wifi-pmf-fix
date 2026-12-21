@@ -50,17 +50,22 @@
 </tbody>
 </table>
 <!-- results:end -->
-<p class="note">Three-run medians · RX and TX = ΔMPDU/ΔA-MPDU · <a href="evidence/pmf-usb-crossover.csv">All 48 transfers</a></p>
+<p class="note">Three-run medians · RX and TX = ΔMPDU/ΔA-MPDU · <a href="evidence/pmf-usb-crossover.csv">48 transfers</a></p>
 <p>Median RX PHY stayed at 866.7 Mbps. The <a href="evidence/controlled-a-b-a.txt">earlier 25 Mbps observation</a> came from a single-stream test on LineageOS 23.2.</p>
 </section>
 
 <section id="addba">
-<h2>One missing PMF flag, three devices</h2>
-<p>In both driver families, the station could negotiate PMF without telling the firmware.</p>
+<h2>Block Ack failed on the Pixel</h2>
+<p class="note">qcacld-3.0 5.2.03.9H · WLAN FW 3.2.0.9.554.1 · <a href="evidence/pmf-ba-trace.txt">Firmware log</a> · <a href="evidence/pmf-ba-events.csv">Five follow-up runs</a></p>
+<p>With optional PMF and the stock driver, the firmware logged 87 ADDBA request sends and <strong>87 failed TX negotiations</strong> (44 + 43). It logged no successes or response sends. Both patched runs and the stock PMF-off control each recorded one success, one response send and zero failures.</p>
+</section>
+<section id="comparison">
+<h2>What the three cases share</h2>
+<p>Both ath10k and qcacld could omit the peer PMF flag after negotiating PMF.</p>
 <ul>
 <li><a href="https://www.mail-archive.com/ath10k@lists.infradead.org/msg18135.html">WCN3990</a> — Shunsuke Nagashima’s trace showed no AP response to the station’s unprotected ADDBA requests. Setting the flag <a href="https://www.mail-archive.com/ath10k@lists.infradead.org/msg18217.html">restored Block Ack</a>.</li>
 <li><a href="https://review.lineageos.org/c/LineageOS/android_kernel_xiaomi_msm8998/+/511996/1">Mi MIX 2</a> — Frames arrived singly, about 170 µs apart. Download throughput rose from 36 to 590 Mbps after the fix.</li>
-<li><a href="evidence/pmf-usb-crossover.csv">Pixel 4 XL</a> — Our counters show the same loss of aggregation in both tests. The fix took RX from 1 to ~21 MPDUs per A-MPDU and TX from 1 to 8–11.</li>
+<li><a href="evidence/pmf-usb-crossover.csv">Pixel 4 XL</a> — The fix restored aggregation in both directions. RX rose from 1 to about 21 MPDUs per A-MPDU and TX from 1 to 8–11.</li>
 </ul>
 </section>
 

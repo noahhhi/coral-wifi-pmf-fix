@@ -8,7 +8,8 @@
 The [follow-up Android 17 experiment](PMF_THROUGHPUT.md) compared both
 drivers on the same 5 GHz hotspot. The slow state coincided with an RX
 MPDU/A-MPDU counter ratio near one, while the patched driver reached
-about 21. The exact Block Ack exchange remains unobserved.
+about 21. [Firmware logs](PMF_THROUGHPUT.md#block-ack-on-the-pixel-4-xl)
+confirm 87 failed Block Ack negotiations across two stock optional runs.
 
 Pixel 4 XL (`coral`) on LineageOS 23.2 could associate normally at an
 866 Mbit/s PHY rate yet repeatedly fall into an approximately 25 Mbit/s data
@@ -42,8 +43,10 @@ Required. Under optional PMF, the station RSN IE can still advertise MFPC while
 key off the required-only boolean, leaving supplicant/AP negotiation and
 driver/firmware state inconsistent.
 
-The inconsistent state is a plausible explanation for the throughput
-regression. We have not isolated the firmware mechanism behind the low rate.
+The Pixel firmware reported failed Block Ack negotiation and aggregation
+collapsed in the slow state. Both recovered with the patch. The firmware
+records establish the local outcome. Only the separate WCN3990 report
+has an over-the-air trace of unprotected ADDBA requests.
 
 ## Patch
 
