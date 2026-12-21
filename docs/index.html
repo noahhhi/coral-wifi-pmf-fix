@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A Pixel 4 XL Wi-Fi investigation. Compare stock and patched qcacld drivers, throughput and frame aggregation on the same 5 GHz hotspot.">
+<title>Pixel 4 XL · The optional PMF slowdown</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23096a5c'/%3E%3Cpath d='M7 15Q20 4 33 15M12 21Q20 14 28 21M17 27Q20 24 23 27' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="report.css">
+<script defer src="report-data.js"></script>
+<script defer src="report.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M7 15Q20 4 33 15M12 21Q20 14 28 21M17 27Q20 24 23 27" fill="none" stroke="var(--paper)" stroke-width="3.4" stroke-linecap="round"/></svg>Pixel 4 XL <span>/</span><span class="secondary">Wi-Fi</span></a>
+ <nav><a href="https://github.com/noahhhi/coral-wifi-pmf-fix">GitHub ↗</a><a href="https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169">Gerrit ↗</a><button id="lang" type="button" lang="zh-CN">中文</button></nav>
+</header>
+<main>
+ <section class="intro">
+  <div class="eyebrow">LineageOS 24.0 &nbsp; / &nbsp; Android 17 &nbsp; / &nbsp; qcacld-3.0</div>
+  <h1 data-zh="可选 PMF 为什么拖慢了 Wi-Fi？">Why did optional PMF slow down Wi-Fi?</h1>
+  <p class="lead" data-zh="同一台 Pixel 在同一个热点上，下载从原版的 14.4 Mbps 恢复到修复版的 606.1 Mbps。两组接收链路速率的中位数都是 866.7 Mbps，驱动计数器指向多帧聚合失效。">On the same hotspot, this Pixel downloaded at 14.4 Mbps with the stock driver and 606.1 Mbps with the fix. The median receive link rate stayed at 866.7 Mbps. The counters pointed to a loss of frame aggregation.</p>
+ </section>
+ <section class="plotbox" aria-labelledby="plot-title">
+  <div class="split"><h2 id="plot-title" data-zh="可选 PMF 下的两次对照">Two comparisons with optional PMF</h2>
+  <div class="seg" role="group" aria-label="Direction"><button id="down" type="button" data-zh="下载" aria-pressed="true">Download</button><button id="up" type="button" data-zh="上传" aria-pressed="false">Upload</button></div></div>
+  <div class="chartnote" data-zh="5 GHz · 80 MHz · WPA2/WPA3 过渡模式 · 手机使用 PSK">5 GHz · 80 MHz · WPA2/WPA3 transition mode · PSK client</div>
+  <div id="chart" aria-live="polite"></div>
+  <noscript>See the <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_THROUGHPUT.md">measurements and methods</a> for all results.</noscript>
+  <div class="fine" id="ratio"></div>
+  <details class="raw"><summary data-zh="查看每轮结果与计数器">Show individual runs and counters</summary><div id="trials" class="scroll"></div></details>
+ </section>
+ <div class="two">
+  <section>
+   <h2 data-zh="帧为什么要成批发送？">Why send frames in batches?</h2>
+   <p data-zh="Wi-Fi 每次发送都要竞争信道、发送前导并等待确认。多帧聚合能让一批数据分摊这些开销。单帧反复发送时，即使链路速率很高，有效下载速度也可能只有几十 Mbps。">Each transmission takes airtime for contention, a preamble and an acknowledgement. Aggregating frames spreads that cost across more data. Sending frames one by one can leave only tens of Mbps for a download, even on a fast link.</p>
+   <figure id="frames"></figure>
+  </section>
+  <section>
+   <h2 data-zh="驱动哪里出了问题？">What went wrong?</h2>
+   <p data-zh="手机和路由器都支持管理帧保护（PMF）时，可以在双方都不强制要求的情况下启用它。旧驱动却可能漏掉固件所需的 PMF 标志。建立批量确认会话的 ADDBA 请求与响应也可能因此受影响。">A phone and access point can use Protected Management Frames (PMF) even when neither requires them. The old driver could omit the firmware’s PMF flag. This could disrupt the ADDBA exchange that sets up Block Ack for a batch of frames.</p>
+   <p data-zh="补丁在双方支持时设置管理帧算法，并同步更新关联请求的内容和长度。计数器支持聚合失效这一解释。我们没有抓到空口 ADDBA 握手，无法确认具体哪一步失败。">The patch sets the management cipher when both peers support PMF and updates the RSN element and its length. The counters point to lost aggregation. Without an over-the-air capture, we cannot say which Block Ack setup step, if any, failed.</p>
+  </section>
+ </div>
+ <section class="modes">
+  <h2 data-zh="其他 PMF 设置下表现如何？">What happened in the other modes?</h2>
+  <div class="scroll" id="modes"></div>
+  <p class="fine" data-zh="各组均为三轮中位数。可选模式列出首次对照。切换热点模式时，认证方式或可选项也会变化，请在同一行比较驱动。">Each value is a three-run median. Optional uses the first comparison. Changing hotspot modes also changes the authentication options. Compare drivers within a row.</p>
+ </section>
+ <section class="notes" id="evidence">
+  <h2 data-zh="如何查到这一点">How we tracked it down</h2>
+  <details open>
+   <summary data-zh="最早看到的 25 Mbps">The original 25 Mbps observation</summary>
+   <div class="detail">
+    <p data-zh="在 LineageOS 23.2 原版上，同一个接入点、同一个局域网 HTTP 端点，每次下载 32 MiB。只在手机端关闭 PMF 后恢复速度，重新启用又变慢。">On stock LineageOS 23.2, the phone downloaded 32 MiB from the same local HTTP endpoint over the same access point. Disabling PMF on the phone restored throughput. Restoring the policy brought the slowdown back.</p>
+    <div id="old" class="history"></div>
+    <p data-zh="25 Mbps 是那次环境里的结果。Android 17 的四流 TCP 测试复现了更低的速度。没有在驱动的 PMF 路径中找到固定的 25 Mbps 限制。">The number depended on the setup. Four TCP streams on the Android 17 setup reproduced the slowdown at a lower rate. We found no fixed 25 Mbps limit in the driver’s PMF path.</p>
+    <a href="evidence/controlled-a-b-a.txt" data-zh="原始对照记录 ↗">Original measurement log ↗</a>
+   </div>
+  </details>
+  <details id="qualcomm">
+   <summary data-zh="高通的修复与旧版驱动">Qualcomm’s fixes and the older driver</summary>
+   <div class="detail">
+    <p data-zh="高通在 2020 年改为根据双方的 PMF 能力设置保护，修复了重连和兼容性问题。两份补丁依赖新版虚拟接口的加密状态，无法直接应用到 Pixel 的旧实现。">Qualcomm changed how the driver checks PMF capability in 2020 to address reconnect and compatibility problems. Both fixes depend on the newer virtual interface’s crypto state and do not apply directly to this Pixel’s legacy driver.</p>
+    <p><a href="https://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0/-/commit/2d0aebada0f535d64fd7a1d45270ed3f0e640c92">CR 2612342 · JOIN</a> &nbsp; <a href="https://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0/-/commit/1e668c3ba6d5930afb1746ce0c20e7a9ef63dd50">CR 2677988 · RSN IE</a></p>
+    <p data-zh="5.2.03.9H 已在 Pixel 上复现。较晚的 5.2.03.33D 和 5.2.03.33S 仍保留旧判断。检查过的摩托罗拉 nio 5.2.022 版本已使用新逻辑，其他设备仅做源码核查。">We reproduced this on 5.2.03.9H. The later 5.2.03.33D and 5.2.03.33S sources retain the old check. The Motorola nio 5.2.022 snapshots we checked use the newer logic. Only the Pixel was tested here.</p>
+    <p><span data-zh="抽查的 SDM845、SDM710 仍用旧判断，SM8350 的两份源码走新路径。">The SDM845 and SDM710 tags checked retain the old logic. Both SM8350 samples use vdev crypto.</span> <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_RELATED_CASES.md#other-socs">SDM845 / SDM710 / SM8350</a></p>
+    <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_RELATED_CASES.md#qualcomm-source-history" data-zh="驱动源码对照 ↗">Driver source comparisons ↗</a>
+   </div>
+  </details>
+  <details>
+   <summary data-zh="前人资料与不同设备的证据">Related work and evidence from other devices</summary>
+   <div class="detail">
+    <p><a href="https://www.mail-archive.com/ath10k@lists.infradead.org/msg18135.html">WCN3990 · ath10k ↗</a> <a href="https://www.mail-archive.com/ath10k@lists.infradead.org/msg18217.html" data-zh="复测 ↗">Retest ↗</a> <span data-zh="另一款设备发出的 ADDBA 请求未受保护，也未获应答。只修改 PMF 标志后，下载从约 22 回到 243 Mbps。抓包对应上行协商。">A capture showed the station’s unprotected ADDBA requests went unanswered. Changing the PMF flag alone brought downloads from about 22 to 243 Mbps. That capture concerned uplink setup on a different device.</span></p>
+    <p><a href="https://review.lineageos.org/c/LineageOS/android_kernel_xiaomi_msm8998/+/511996/1">Mi MIX 2 · qcacld ↗</a> <span data-zh="作者记录到接收帧不再成批到达。可选 PMF 下，修复前后下载分别为 36 和 590 Mbps。">The author observed frames arriving singly. With optional PMF, download throughput rose from 36 to 590 Mbps after the change.</span></p>
+    <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_RELATED_CASES.md" data-zh="查看其他机型、反例和原始出处 ↗">More devices, counterexamples and sources ↗</a>
+   </div>
+  </details>
+  <details>
+   <summary data-zh="测试方法和证据边界">Test setup and limitations</summary>
+   <div class="detail">
+    <p data-zh="同一台 Pixel 4 XL，运行 LineageOS 24.0 和 93beaa9a9117 内核。Windows 11 的 FastConnect 7800 提供 5 GHz 热点。通过 USB 确认驱动 Build ID、接入点、频率与安全模式。每组 3 轮，每个方向 4 条 TCP 流，目标时长 10 秒，按接收端统计。">One Pixel 4 XL ran LineageOS 24.0 and kernel 93beaa9a9117. A Windows 11 FastConnect 7800 hotspot provided the 5 GHz link. Over USB we verified driver Build IDs, association, frequency and security. Each of three rounds used four TCP streams per direction for a nominal 10 seconds. Rates come from the receiver.</p>
+    <p data-zh="仅测本地传输，未验证互联网、漫游或每一帧的保护。系统报告的链路速率是抽样值。高通的接收和发送计数器包含后台流量，不能直接当作每次空口传输的精确帧数。">These local transfers do not test internet access, roaming or per-frame protection. Link rates are sampled. Qualcomm counters include background traffic and cannot give the exact frame count of each over-the-air transmission.</p>
+    <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_THROUGHPUT.md" data-zh="完整方法与复核步骤 ↗">Full methods and checks ↗</a>
+   </div>
+  </details>
+ </section>
+</main>
+<footer><span>Pixel 4 XL · coral</span><a href="evidence/pmf-usb-crossover.csv" download data-zh="逐轮数据 CSV ↓">Raw data CSV ↓</a><a href="https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169/3" data-zh="已合入的内核补丁 ↗">Merged patch ↗</a><a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/LICENSE" data-zh="许可">License</a></footer>
+</div>
+</body>
+</html>

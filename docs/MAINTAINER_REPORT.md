@@ -5,6 +5,11 @@
 
 ## Summary
 
+The [follow-up Android 17 experiment](PMF_THROUGHPUT.md) compared both
+drivers on the same 5 GHz hotspot. The slow state coincided with an RX
+MPDU/A-MPDU counter ratio near one, while the patched driver reached
+about 21. The exact Block Ack exchange remains unobserved.
+
 Pixel 4 XL (`coral`) on LineageOS 23.2 could associate normally at an
 866 Mbit/s PHY rate yet repeatedly fall into an approximately 25 Mbit/s data
 path when the AP advertised optional Protected Management Frames (PMF).
@@ -26,7 +31,7 @@ the station and AP advertise MFPC.
 
 For LineageOS 24.0, see the [physical Windows hotspot tests](ANDROID17.md#physical-windows-hotspot-tests).
 The December `93beaa9a9117` runtime kernel and the `ac0306ac85b1` submission
-base share the same qcacld tree. The Android 17 results measure the patched
+base share the same qcacld tree. Those earlier Android 17 results measure the patched
 driver only. The stock A-B-A control above belongs to LineageOS 23.2.
 
 ## Root cause

@@ -1,5 +1,11 @@
 # Pixel 4 XL optional-PMF Wi-Fi 修复
 
+[图表与原理](https://noahhhi.github.io/coral-wifi-pmf-fix/?lang=zh) · [实测和方法](docs/PMF_THROUGHPUT.md) · [同类案例及高通源码](docs/PMF_RELATED_CASES.md)
+
+[补丁已合入 LineageOS 24.0](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169)。
+同一个 5 GHz 过渡模式热点上，首次对照的下载中位数分别为原版 **14.4 Mbps**、修复版 **606.1 Mbps**。
+接收 MPDU 与 A-MPDU 计数增量比从 **1.00** 恢复至 **20.73**。反向切换驱动也复现了这一差异。
+
 这是 Google Pixel 4 XL (`coral`) 的 qcacld 3.0 可选 PMF 修复模块。
 Magisk 包 `v1.2.0-rc2` 支持以下三个内核，安装前请核对 `uname -r`。
 
@@ -75,7 +81,7 @@ stock，再尝试当前 vendor 对象。
 树的机型维护者可以自行审核、适配并为本机内核编译。这种源码
 可迁移性不代表 coral 预编译 `wlan.ko` 是通用二进制文件。
 
-[LineageOS Gerrit 523169](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) 已公开送审。补丁以 `lineage-24.0`
+[LineageOS Gerrit 523169](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) 已合入主线。补丁以 `lineage-24.0`
 的 `ac0306ac85b1` 为基线。已在 Pixel 4 XL 临时启动编译出的内核，
 加载同一次构建的 WLAN 驱动，并通过系统读取两者的 Build ID。
 详见[主线内核实测记录](docs/LINEAGE24_KERNEL_TEST.md)。

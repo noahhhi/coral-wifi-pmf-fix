@@ -7,7 +7,8 @@ on `lineage-24.0`. The December 20 review base is
 The [device entry](https://github.com/LineageOS/lineage_wiki/blob/main/_data/devices/coral.yml)
 lists the kernel and branch.
 
-[Change 523169](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) is public for review.
+[Change 523169](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) was merged on `lineage-24.0` as [patch set 3](https://github.com/LineageOS/android_kernel_google_msm-4.14/commit/aa1404d9ef7e276c27da819136126082379643c1).
+The [follow-up driver comparison](PMF_THROUGHPUT.md) measured throughput and aggregation on the installed December kernel.
 [Patch Set 2](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169/2) added the live device test results and AI attribution.
 Its source tree is identical to the one tested. The
 [review comment](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169#message-1290f2f2888b4b79d11148a63496df5eecd781c0)
@@ -62,7 +63,7 @@ kernel and its own WLAN driver. Neither artifact is included in the rc2 ZIP.
   and [per-round measurements](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a6c42e87e701fd77b8009fe111cc486e2d4cabbf/docs/evidence/android17-rc2-hotspot.csv).
   The phone ran `93beaa9a9117` plus the patch. That revision and the Gerrit
   base share the same qcacld tree, `0091cb670a7d4f1029d4379bbf16ee829e34152d`.
-  Android 17 had no stock control on this hotspot.
+  Those earlier runs did not include a stock control on that hotspot.
 - [Lab fixtures](https://github.com/noahhhi/coral-wifi-pmf-fix/blob/a6c42e87e701fd77b8009fe111cc486e2d4cabbf/docs/evidence/android17-rc2-lab.txt).
   On the 24.0 base the same 108 paired host cases produced 24 intended
   changes, 60 unchanged accepts and 24 unchanged rejects. This uses stubbed

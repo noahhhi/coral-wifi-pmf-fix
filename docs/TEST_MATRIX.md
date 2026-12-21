@@ -6,6 +6,9 @@ For LineageOS 24.0, see the [kernel and driver boot test](LINEAGE24_KERNEL_TEST.
 and the [Android 17 Magisk validation record](ANDROID17.md).
 The measurements below are from LineageOS 23.2.
 
+For the subsequent comparison of both drivers across three 5 GHz AP
+modes, see [the crossover report](PMF_THROUGHPUT.md).
+
 ## Interpretation rules
 
 - Mbit/s values are application-layer throughput, not PHY rates.

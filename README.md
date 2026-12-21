@@ -1,5 +1,12 @@
 # Pixel 4 XL optional-PMF Wi-Fi fix
 
+[Interactive report](https://noahhhi.github.io/coral-wifi-pmf-fix/) · [Measurements and methods](docs/PMF_THROUGHPUT.md) · [Related devices and upstream changes](docs/PMF_RELATED_CASES.md)
+
+On one 5 GHz transition hotspot, median download throughput on the Pixel
+was **14.4 Mbit/s stock and 606.1 Mbit/s patched** in the first comparison.
+The median RX MPDU/A-MPDU counter ratio changed from **1.00 to 20.73**.
+The second comparison reproduced the effect in reverse driver order.
+
 This repository documents and packages a minimal qcacld 3.0 fix for a severe
 Wi-Fi throughput regression on Google Pixel 4 XL (`coral`). The v1.2.0-rc2
 Magisk ZIP includes three kernel builds.
@@ -105,8 +112,7 @@ claimed.
 ## Upstream status
 
 [Gerrit change 523169](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169)
-targets `lineage-24.0` at
-[`ac0306ac85b1`](https://github.com/LineageOS/android_kernel_google_msm-4.14/commit/ac0306ac85b102ec1cfea5d43d7cba8c6a9ebb0a).
+was merged into `lineage-24.0` as [`aa1404d9ef7e`](https://github.com/LineageOS/android_kernel_google_msm-4.14/commit/aa1404d9ef7e276c27da819136126082379643c1).
 The [mainline runtime report](docs/LINEAGE24_KERNEL_TEST.md) covers the
 standalone build and a one-time boot of the patched kernel and matching
 WLAN module on coral. The earlier rc2 tests used the December device

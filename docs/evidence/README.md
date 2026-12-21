@@ -7,9 +7,15 @@ reports, the root-cause analysis and the release artifacts.
 
 ## Evidence boundary
 
-Only the stock-driver A-B-A sequence is a direct speed comparison: the same
-phone, BSSID, LAN endpoint, payload and single-stream transport were used while
-optional PMF was changed on/off/on. The WAN, legacy-LAN, Required-LAN and
+The [Android 17 driver comparison](../PMF_THROUGHPUT.md) uses one phone,
+one kernel and one Windows hotspot. Its [per-transfer data](pmf-usb-crossover.csv)
+include throughput and firmware counter deltas. See the
+[interactive report](https://noahhhi.github.io/coral-wifi-pmf-fix/) and
+[related work](../PMF_RELATED_CASES.md).
+
+Within the earlier LineageOS 23.2 tests, the stock A-B-A sequence used the same
+phone, BSSID, LAN endpoint, payload and single-stream transport while
+the phone’s PMF policy was changed on/off/on. The WAN, legacy-LAN, Required-LAN and
 Fast.com rows use different transports or sessions. They are regression or
 corroboration evidence and must not be ranked against one another as radio
 benchmarks.

@@ -137,8 +137,9 @@ The 5 GHz WPA2/WPA3 transition AP advertised PSK and SAE with `MFPC=1`,
 `MFPR=0`. With Android reporting PSK, the three downloads reached
 342.31 / 382.05 / 407.99 Mbit/s. The earlier sustained 25 Mbit/s symptom
 did not appear in these samples. They establish connectivity and throughput
-on the patched driver. There was no stock control on this hotspot, and the
-beacon alone cannot establish which individual management frames were protected.
+on the patched driver. A [later comparison](PMF_THROUGHPUT.md) tested both
+drivers. The beacon alone cannot establish which individual management
+frames were protected.
 
 Each cell below gives the median down to the Pixel / up from the Pixel
 in Mbit/s for three runs. The 5 GHz AP used 5745 MHz and 80 MHz channels.
