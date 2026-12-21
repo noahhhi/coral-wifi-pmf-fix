@@ -10,7 +10,7 @@ reports, the root-cause analysis and the release artifacts.
 The [Android 17 driver comparison](../PMF_THROUGHPUT.md) uses one phone,
 one kernel and one Windows hotspot. Its [per-transfer data](pmf-usb-crossover.csv)
 include throughput and firmware counter deltas. See the
-[interactive report](https://noahhhi.github.io/coral-wifi-pmf-fix/) and
+[patch notes and results](https://noahhhi.github.io/coral-wifi-pmf-fix/) and
 [related work](../PMF_RELATED_CASES.md).
 
 Within the earlier LineageOS 23.2 tests, the stock A-B-A sequence used the same

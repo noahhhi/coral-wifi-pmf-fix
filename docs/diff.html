@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel 4 XL · qcacld-3.0 diff</title>
+<link rel="stylesheet" href="report.css?v=2">
+<script src="report.js?v=2"></script>
+</head>
+<body>
+<main class="patch">
+<header>
+  <a class="diff-link" href="index.html">← Pixel 4 XL · PMF</a>
+  <a class="language" href="?lang=zh" hreflang="zh-CN">中文</a>
+</header>
+<h1><span lang="en">qcacld-3.0: Fix low throughput with optional PMF</span><span lang="zh-CN">qcacld-3.0 · 可选 PMF 掉速修复</span></h1>
+<div class="meta">
+  <a href="https://github.com/LineageOS/android_kernel_google_msm-4.14/commit/aa1404d9ef7e276c27da819136126082379643c1"><code>aa1404d9ef7e</code></a>
+  <a href="https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169/3">Gerrit 523169 · PS3</a>
+  <a href="https://raw.githubusercontent.com/noahhhi/coral-wifi-pmf-fix/main/patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff"><span lang="en">Raw diff</span><span lang="zh-CN">原始 diff</span></a>
+</div>
+<!-- patch:start -->
+<section id="csr_api_roam.c"><h2>drivers/staging/qcacld-3.0/core/sme/src/csr/csr_api_roam.c</h2>
+<pre><span class="hunk">@@ -15511,7 +15511,8 @@ static void csr_set_mgmt_enc_type(struct csr_roam_profile *profile,</span><span class="context"> 		 profile-&gt;mgmt_encryption_type,</span><span class="context"> 		 profile-&gt;MFPEnabled, profile-&gt;MFPRequired);</span><span class="context"> </span><span class="minus">-	if (profile-&gt;MFPEnabled)</span><span class="plus">+	if (profile-&gt;MFPEnabled ||</span><span class="plus">+	    (profile-&gt;MFPCapable &amp;&amp; csr_is_mfpc_capable(&amp;ies-&gt;RSN)))</span><span class="context"> 		csr_join_req-&gt;MgmtEncryptionType =</span><span class="context"> 					profile-&gt;mgmt_encryption_type;</span><span class="context"> 	else</span></pre>
+</section>
+<section id="csr_util.c"><h2>drivers/staging/qcacld-3.0/core/sme/src/csr/csr_util.c</h2>
+<pre><span class="hunk">@@ -4076,10 +4076,9 @@ uint8_t csr_construct_rsn_ie(tpAniSirGlobal pMac, uint32_t sessionId,</span><span class="context"> </span><span class="context"> #ifdef WLAN_FEATURE_11W</span><span class="context"> 		/* Advertise BIP in group cipher key management only if PMF is</span><span class="minus">-		 * enabled and AP is capable.</span><span class="plus">+		 * supported by both the station and AP.</span><span class="context"> 		 */</span><span class="minus">-		if (pProfile-&gt;MFPEnabled &amp;&amp;</span><span class="minus">-			(RSNCapabilities.MFPCapable &amp;&amp; pProfile-&gt;MFPCapable)) {</span><span class="plus">+		if (RSNCapabilities.MFPCapable &amp;&amp; pProfile-&gt;MFPCapable) {</span><span class="context"> 			pGroupMgmtCipherSuite =</span><span class="context"> 				(uint8_t *) pPMK + sizeof(uint16_t) +</span><span class="context"> 				(pPMK-&gt;cPMKIDs * CSR_RSN_PMKID_SIZE);</span><span class="hunk">@@ -4105,8 +4104,7 @@ uint8_t csr_construct_rsn_ie(tpAniSirGlobal pMac, uint32_t sessionId,</span><span class="context"> 							      (pPMK-&gt;cPMKIDs *</span><span class="context"> 							CSR_RSN_PMKID_SIZE));</span><span class="context"> #ifdef WLAN_FEATURE_11W</span><span class="minus">-		if (pProfile-&gt;MFPEnabled &amp;&amp;</span><span class="minus">-			(RSNCapabilities.MFPCapable &amp;&amp; pProfile-&gt;MFPCapable)) {</span><span class="plus">+		if (RSNCapabilities.MFPCapable &amp;&amp; pProfile-&gt;MFPCapable) {</span><span class="context"> 			if (0 == pPMK-&gt;cPMKIDs)</span><span class="context"> 				pRSNIe-&gt;IeHeader.Length += sizeof(uint16_t);</span><span class="context"> 			pRSNIe-&gt;IeHeader.Length += CSR_WPA_OUI_SIZE;</span></pre>
+</section>
+<!-- patch:end -->
+</main>
+</body>
+</html>

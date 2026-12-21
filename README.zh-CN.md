@@ -1,12 +1,20 @@
-# Pixel 4 XL optional-PMF Wi-Fi 修复
+# Pixel 4 XL 可选 PMF 掉速修复
 
-[图表与原理](https://noahhhi.github.io/coral-wifi-pmf-fix/?lang=zh) · [实测和方法](docs/PMF_THROUGHPUT.md) · [同类案例及高通源码](docs/PMF_RELATED_CASES.md)
+[修复说明](https://noahhhi.github.io/coral-wifi-pmf-fix/?lang=zh) · [Diff +5 −6](https://noahhhi.github.io/coral-wifi-pmf-fix/diff.html?lang=zh) · [已合入 LineageOS 24.0](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) · [English](README.md)
 
-[补丁已合入 LineageOS 24.0](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169)。
-同一个 5 GHz 过渡模式热点上，首次对照的下载中位数分别为原版 **14.4 Mbps**、修复版 **606.1 Mbps**。
-接收 MPDU 与 A-MPDU 计数增量比从 **1.00** 恢复至 **20.73**。反向切换驱动也复现了这一差异。
+可选 PMF 下，即使双方都声明 MFPC，旧驱动仍可能漏设 `MgmtEncryptionType`。
+修复在 `csr_set_mgmt_enc_type()` 检查双方能力，`csr_construct_rsn_ie()` 写入 BIP 套件和计算长度时也使用同一条件。
 
-这是 Google Pixel 4 XL (`coral`) 的 qcacld 3.0 可选 PMF 修复模块。
+```diff
+- if (profile->MFPEnabled)
++ if (profile->MFPEnabled ||
++     (profile->MFPCapable && csr_is_mfpc_capable(&ies->RSN)))
+```
+
+首组 5 GHz 对照中，下载中位数从原版 **14.4 Mbps** 恢复至 **606.1 Mbps**。
+接收 MPDU 与 A-MPDU 计数增量比从 1.00 升至 20.73。
+[实测数据](docs/PMF_THROUGHPUT.md) · [同类案例](docs/PMF_RELATED_CASES.md)
+
 Magisk 包 `v1.2.0-rc2` 支持以下三个内核，安装前请核对 `uname -r`。
 
 | LineageOS | 内核版本 | 验证范围 |
@@ -19,6 +27,9 @@ Magisk 包 `v1.2.0-rc2` 支持以下三个内核，安装前请核对 `uname -r`
 系统更新更换内核或原厂 WLAN 驱动后，请在 Android 启动完成后通过 Magisk
 重新安装匹配的 ZIP，确保重新保存原厂回退副本。只打开旧模块的开关无法更新副本。
 详见 [Android 17 构建和验证记录](docs/ANDROID17.md)。
+
+<details>
+<summary>早期测试与历史版本</summary>
 
 在 `g93beaa9a9117` 上，Pixel 4 XL 已通过 Windows 实体热点的双频测试，
 覆盖 WPA2、WPA3 和过渡模式下的 PSK、SAE。5 GHz 过渡热点广播可选 PMF，
@@ -57,6 +68,8 @@ LineageOS DSU 的局域网为 `476.0 / 499.1 / 460.6 Mbit/s`，官方
 [公开证据总索引](docs/evidence/README.md) 已把 Fast.com 截图、同端点
 A-B-A、脱敏本地脚本输出、物理 `MFPR=1` beacon、XDA 反馈、反例、源码
 补丁和 Release 逐项互链。不同传输协议的结果不会被当作横向性能排名。
+
+</details>
 
 ## 安装与兼容性
 

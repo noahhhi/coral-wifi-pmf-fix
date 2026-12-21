@@ -1,15 +1,23 @@
 # Pixel 4 XL optional-PMF Wi-Fi fix
 
-[Interactive report](https://noahhhi.github.io/coral-wifi-pmf-fix/) · [Measurements and methods](docs/PMF_THROUGHPUT.md) · [Related devices and upstream changes](docs/PMF_RELATED_CASES.md)
+[Patch notes](https://noahhhi.github.io/coral-wifi-pmf-fix/) · [Diff +5 −6](https://noahhhi.github.io/coral-wifi-pmf-fix/diff.html) · [Merged in LineageOS 24.0](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) · [中文](README.zh-CN.md)
 
-On one 5 GHz transition hotspot, median download throughput on the Pixel
-was **14.4 Mbit/s stock and 606.1 Mbit/s patched** in the first comparison.
-The median RX MPDU/A-MPDU counter ratio changed from **1.00 to 20.73**.
-The second comparison reproduced the effect in reverse driver order.
+On `coral`, optional PMF can leave `MgmtEncryptionType` unset even when
+both peers advertise MFPC. The fix checks both peers in
+`csr_set_mgmt_enc_type()` and uses the same capability check when writing
+and sizing the group management cipher in `csr_construct_rsn_ie()`.
 
-This repository documents and packages a minimal qcacld 3.0 fix for a severe
-Wi-Fi throughput regression on Google Pixel 4 XL (`coral`). The v1.2.0-rc2
-Magisk ZIP includes three kernel builds.
+```diff
+- if (profile->MFPEnabled)
++ if (profile->MFPEnabled ||
++     (profile->MFPCapable && csr_is_mfpc_capable(&ies->RSN)))
+```
+
+In the first 5 GHz comparison, median download throughput was **14.4 Mbps
+stock and 606.1 Mbps patched**. The RX MPDU/A-MPDU counter ratio rose
+from 1.00 to 20.73. [Test results](docs/PMF_THROUGHPUT.md) · [Other drivers](docs/PMF_RELATED_CASES.md)
+
+The v1.2.0-rc2 Magisk module targets three kernel builds.
 
 | LineageOS | Exact `uname -r` | Validation |
 |---|---|---|
@@ -22,14 +30,11 @@ After a kernel or vendor driver update, reinstall a matching ZIP in Magisk
 to capture the new stock driver. Enabling an old installation cannot refresh
 its fallback.
 
-On the affected device, an optional-PMF transition BSS repeatedly produced
-about 25 Mbit/s. Disabling PMF on the same phone, BSSID, and LAN endpoint
-restored more than 200 Mbit/s. The fix makes three existing driver decisions
-use one negotiated condition: PMF is active when it is explicitly required, or
-when both the station and AP advertise MFPC.
+The fix preserves PMF Required and leaves roam offload unchanged.
+Roaming remains untested.
 
-The fix preserves PMF Required and leaves roam-offload settings untouched.
-The host reassociation path shares the join code. Roaming remains untested.
+<details>
+<summary>Earlier tests and screenshots</summary>
 
 ## LineageOS 23.2 results
 
@@ -69,6 +74,8 @@ every numeric result to its sanitized transcript or archived summary and also
 connects the Fast.com screenshots, physical beacon, XDA reports, patch and
 Release. See also the [maintainer report](docs/MAINTAINER_REPORT.md) and
 [test matrix](docs/TEST_MATRIX.md).
+
+</details>
 
 ## Repository contents
 
