@@ -1,6 +1,6 @@
 # Pixel 4 XL 可选 PMF 掉速修复
 
-[修复说明](https://noahhhi.github.io/coral-wifi-pmf-fix/?lang=zh) · [Diff +5 −6](https://noahhhi.github.io/coral-wifi-pmf-fix/diff.html?lang=zh) · [已合入 LineageOS 24.0](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) · [English](README.md)
+[英文修复说明](https://noahhhi.github.io/coral-wifi-pmf-fix/) · [Diff +5 −6](https://noahhhi.github.io/coral-wifi-pmf-fix/diff.html) · [已合入 LineageOS 24.0](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) · [English](README.md)
 
 可选 PMF 下，即使双方都声明 MFPC，旧驱动仍可能漏设 `MgmtEncryptionType`。
 修复在 `csr_set_mgmt_enc_type()` 检查双方能力，`csr_construct_rsn_ie()` 写入 BIP 套件和计算长度时也使用同一条件。

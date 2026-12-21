@@ -2,23 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pixel 4 XL · qcacld-3.0 diff</title>
-<link rel="stylesheet" href="report.css?v=2">
-<script src="report.js?v=2"></script>
+<link rel="canonical" href="https://noahhhi.github.io/coral-wifi-pmf-fix/diff.html">
+<link rel="stylesheet" href="report.css?v=3">
 </head>
 <body>
 <main class="patch">
 <header>
-  <a class="diff-link" href="index.html">← Pixel 4 XL · PMF</a>
-  <a class="language" href="?lang=zh" hreflang="zh-CN">中文</a>
+  <a href="index.html">← Pixel 4 XL · Optional PMF</a>
+  <time datetime="2026-12-22">22 Dec 2026</time>
 </header>
-<h1><span lang="en">qcacld-3.0: Fix low throughput with optional PMF</span><span lang="zh-CN">qcacld-3.0 · 可选 PMF 掉速修复</span></h1>
-<div class="meta">
+<h1>qcacld-3.0: Fix low throughput with optional PMF</h1>
+<nav aria-label="Patch">
   <a href="https://github.com/LineageOS/android_kernel_google_msm-4.14/commit/aa1404d9ef7e276c27da819136126082379643c1"><code>aa1404d9ef7e</code></a>
   <a href="https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169/3">Gerrit 523169 · PS3</a>
-  <a href="https://raw.githubusercontent.com/noahhhi/coral-wifi-pmf-fix/main/patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff"><span lang="en">Raw diff</span><span lang="zh-CN">原始 diff</span></a>
-</div>
+  <a href="https://raw.githubusercontent.com/noahhhi/coral-wifi-pmf-fix/main/patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff">Raw diff</a>
+</nav>
 <!-- patch:start -->
 <section id="csr_api_roam.c"><h2>drivers/staging/qcacld-3.0/core/sme/src/csr/csr_api_roam.c</h2>
 <pre><span class="hunk">@@ -15511,7 +15511,8 @@ static void csr_set_mgmt_enc_type(struct csr_roam_profile *profile,</span><span class="context"> 		 profile-&gt;mgmt_encryption_type,</span><span class="context"> 		 profile-&gt;MFPEnabled, profile-&gt;MFPRequired);</span><span class="context"> </span><span class="minus">-	if (profile-&gt;MFPEnabled)</span><span class="plus">+	if (profile-&gt;MFPEnabled ||</span><span class="plus">+	    (profile-&gt;MFPCapable &amp;&amp; csr_is_mfpc_capable(&amp;ies-&gt;RSN)))</span><span class="context"> 		csr_join_req-&gt;MgmtEncryptionType =</span><span class="context"> 					profile-&gt;mgmt_encryption_type;</span><span class="context"> 	else</span></pre>

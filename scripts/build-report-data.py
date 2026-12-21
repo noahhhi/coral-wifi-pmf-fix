@@ -44,17 +44,16 @@ def results():
     assert set(data) == {d + '-' + k for d in ('stock', 'patched') for k in ('1', '2', 'off', 'required')}
     assert all(len(s[d]) == 3 for s in data.values() for d in ('down', 'up'))
 
-    yield '<table><thead><tr><th scope="col"><span lang="en">Driver</span><span lang="zh-CN">驱动</span></th>'
+    yield '<table><thead><tr><th scope="col">Driver</th>'
     yield '<th scope="col">↓ Mbps</th><th scope="col">↑ Mbps</th><th scope="col">RX MPDU/<wbr>A&#8209;MPDU</th></tr></thead>'
     for pair in ('1', '2'):
         yield '<tbody>'
-        for key, label, zh in [('stock', 'Stock', '原版'), ('patched', 'Patched', '修复版')]:
+        for key, label in [('stock', 'Stock'), ('patched', 'Patched')]:
             series = data[f'{key}-{pair}']
             down = median(x[0] for x in series['down'])
             up = median(x[0] for x in series['up'])
             ratio = median(x[1] for x in series['down'])
-            yield (f'<tr><th scope="row"><span lang="en">{label}</span>'
-                   f'<span lang="zh-CN">{zh}</span> {pair}</th>'
+            yield (f'<tr><th scope="row">{label} {pair}</th>'
                    f'<td><div class="rate"><span class="scale" aria-hidden="true">'
                    f'<i style="width:{down / 8:.2f}%"></i></span><b>{down:.1f}</b></div></td>'
                    f'<td>{up:.1f}</td><td>{ratio:.2f}</td></tr>')
