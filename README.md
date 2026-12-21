@@ -1,6 +1,6 @@
 # Pixel 4 XL optional-PMF Wi-Fi fix
 
-[Patch notes](https://noahhhi.github.io/coral-wifi-pmf-fix/) · [Diff +5 −6](https://noahhhi.github.io/coral-wifi-pmf-fix/diff.html) · [Merged in LineageOS 24.0](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) · [中文](README.zh-CN.md)
+[Patch notes](https://noahhhi.github.io/coral-wifi-pmf-fix/optional-pmf.html) · [Diff +5 −6](https://noahhhi.github.io/coral-wifi-pmf-fix/diff.html) · [Merged in LineageOS 24.0](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169) · [中文](README.zh-CN.md)
 
 On `coral`, optional PMF can leave `MgmtEncryptionType` unset even when
 both peers advertise MFPC. The fix checks both peers in

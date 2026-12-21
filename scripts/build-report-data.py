@@ -45,18 +45,19 @@ def results():
     assert all(len(s[d]) == 3 for s in data.values() for d in ('down', 'up'))
 
     yield '<table><thead><tr><th scope="col">Driver</th>'
-    yield '<th scope="col">↓ Mbps</th><th scope="col">↑ Mbps</th><th scope="col">RX MPDU/<wbr>A&#8209;MPDU</th></tr></thead>'
+    yield '<th scope="col">↓ Mbps</th><th scope="col">↑ Mbps</th><th scope="col">RX</th><th scope="col">TX</th></tr></thead>'
     for pair in ('1', '2'):
         yield '<tbody>'
         for key, label in [('stock', 'Stock'), ('patched', 'Patched')]:
             series = data[f'{key}-{pair}']
             down = median(x[0] for x in series['down'])
             up = median(x[0] for x in series['up'])
-            ratio = median(x[1] for x in series['down'])
+            rx = median(x[1] for x in series['down'])
+            tx = median(x[1] for x in series['up'])
             yield (f'<tr><th scope="row">{label} {pair}</th>'
                    f'<td><div class="rate"><span class="scale" aria-hidden="true">'
                    f'<i style="width:{down / 8:.2f}%"></i></span><b>{down:.1f}</b></div></td>'
-                   f'<td>{up:.1f}</td><td>{ratio:.2f}</td></tr>')
+                   f'<td>{up:.1f}</td><td>{rx:.2f}</td><td>{tx:.2f}</td></tr>')
         yield '</tbody>'
     yield '</table>'
 
@@ -83,5 +84,5 @@ diff = patch.read_text()
 join = [line[0] + ' ' + line[2:] for line in diff.split('diff --git ')[1].splitlines()
         if line.startswith(('+\t', '-\t'))]
 assert len(join) == 3
-write_sections('index.html', join=code(join), results='\n'.join(results()))
+write_sections('optional-pmf.html', join=code(join), results='\n'.join(results()))
 write_sections('diff.html', patch='\n'.join(files(diff)))

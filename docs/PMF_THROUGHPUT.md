@@ -1,12 +1,12 @@
 # Why optional PMF slowed Wi-Fi on a Pixel 4 XL
 
-[Patch notes and results](https://noahhhi.github.io/coral-wifi-pmf-fix/) · [All transfers](evidence/pmf-usb-crossover.csv) · [Related cases and upstream code](PMF_RELATED_CASES.md) · [Merged fix](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169/3)
+[Patch notes and results](https://noahhhi.github.io/coral-wifi-pmf-fix/optional-pmf.html) · [All transfers](evidence/pmf-usb-crossover.csv) · [Related cases and upstream code](PMF_RELATED_CASES.md) · [Merged fix](https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169/3)
 
 **The slowdown tracked a loss of frame aggregation.** With optional PMF on
 the same 5 GHz hotspot, the stock driver's receive counters showed about
-one MPDU per A-MPDU. With the patch, they showed about 21. The median
-reported receive link rate was 866.7 Mbit/s in both comparisons. No
-over-the-air trace identifies which Block Ack setup step, if any, failed.
+one MPDU per A-MPDU. With the patch, they showed about 21. The TX ratio
+rose from 1.00 to 10.57 and 7.62 in the two comparisons. The median
+reported receive link rate was 866.7 Mbit/s throughout.
 
 ## What changed on the phone
 

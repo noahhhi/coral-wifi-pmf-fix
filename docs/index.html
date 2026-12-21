@@ -2,69 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fixing the Pixel 4 XL’s optional PMF slowdown</title>
-<meta name="description" content="How a missing PMF flag in qcacld-3.0 affected Wi-Fi frame aggregation on coral. The patch, the measurements and the upstream work.">
-<link rel="canonical" href="https://noahhhi.github.io/coral-wifi-pmf-fix/">
-<link rel="stylesheet" href="report.css?v=3">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel 4 XL · Optional PMF</title>
+<link rel="canonical" href="https://noahhhi.github.io/coral-wifi-pmf-fix/optional-pmf.html">
+<script>
+  // Keep old Gerrit deep links, including #qualcomm, on the same article.
+  const article = new URL('optional-pmf.html', location.href);
+  article.hash = location.hash;
+  location.replace(article.href);
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=optional-pmf.html"></noscript>
 </head>
-<body>
-<main>
-<header>
-  <a href="https://github.com/noahhhi/coral-wifi-pmf-fix">noahhhi / coral-wifi-pmf-fix</a>
-  <time datetime="2026-12-22">22 Dec 2026</time>
-</header>
-<article>
-<h1>Fixing the Pixel 4 XL’s optional PMF slowdown</h1>
-<nav aria-label="Patch">
-  <a href="https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169">LineageOS 24.0 · merged</a>
-  <a href="https://github.com/LineageOS/android_kernel_google_msm-4.14/commit/aa1404d9ef7e276c27da819136126082379643c1"><code>aa1404d9ef7e</code></a>
-  <a href="diff.html">Diff <span class="plus">+5</span> <span class="minus">−6</span></a>
-</nav>
-
-<p>On stock LineageOS 23.2, toggling PMF on, off and back on gave <a href="evidence/controlled-a-b-a.txt">27.0 → 216.5 → 25.5 Mbps</a> on the same LAN download.</p>
-
-<p>On <code>coral</code>, qcacld-3.0 sets <code>MFPEnabled</code> only for <code>NL80211_MFP_REQUIRED</code>. Both peers could advertise MFPC while <code>MgmtEncryptionType</code> stayed <code>NONE</code> and <code>WMI_PEER_PMF</code> stayed clear.</p>
-
-<section>
-<h2 class="source"><a href="diff.html#csr_api_roam.c">csr_api_roam.c</a> <code>csr_set_mgmt_enc_type()</code></h2>
-<!-- join:start -->
-<pre><span class="minus">- if (profile-&gt;MFPEnabled)</span><span class="plus">+ if (profile-&gt;MFPEnabled ||</span><span class="plus">+     (profile-&gt;MFPCapable &amp;&amp; csr_is_mfpc_capable(&amp;ies-&gt;RSN)))</span></pre>
-<!-- join:end -->
-<p><a href="diff.html#csr_util.c"><code>csr_util.c</code></a> uses the same MFPC check for the BIP suite and RSN IE length.</p>
-</section>
-
-<section id="evidence">
-<h2>5 GHz hotspot test</h2>
-<p class="note">Android 17 · rc2 · WPA2/WPA3 transition · PSK · 4 TCP streams</p>
-<!-- results:start -->
-<table><thead><tr><th scope="col">Driver</th>
-<th scope="col">↓ Mbps</th><th scope="col">↑ Mbps</th><th scope="col">RX MPDU/<wbr>A&#8209;MPDU</th></tr></thead>
-<tbody>
-<tr><th scope="row">Stock 1</th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:1.80%"></i></span><b>14.4</b></div></td><td>43.2</td><td>1.00</td></tr>
-<tr><th scope="row">Patched 1</th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:75.76%"></i></span><b>606.1</b></div></td><td>590.7</td><td>20.73</td></tr>
-</tbody>
-<tbody>
-<tr><th scope="row">Stock 2</th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:1.91%"></i></span><b>15.3</b></div></td><td>43.2</td><td>1.00</td></tr>
-<tr><th scope="row">Patched 2</th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:69.29%"></i></span><b>554.3</b></div></td><td>543.1</td><td>21.64</td></tr>
-</tbody>
-</table>
-<!-- results:end -->
-<p class="note">Three-run medians · RX counter deltas · <a href="evidence/pmf-usb-crossover.csv">All 48 transfers</a></p>
-<p>Median RX PHY stayed at 866.7 Mbps. The RX counters indicate roughly 1 MPDU per A-MPDU on stock and 21 with the fix.</p>
-</section>
-
-<section id="qualcomm">
-<h2>Related fixes</h2>
-<p>On <a href="https://www.mail-archive.com/ath10k@lists.infradead.org/msg18135.html">WCN3990</a>, the AP ignored unprotected ADDBA requests. <a href="https://review.lineageos.org/c/LineageOS/android_kernel_xiaomi_msm8998/+/511996/1">Mi MIX 2</a> showed a similar loss of aggregation. ADDBA failure on the Pixel remains unconfirmed.</p>
-<p>Qualcomm’s <a href="https://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0/-/commit/2d0aebada0f535d64fd7a1d45270ed3f0e640c92">JOIN</a> and <a href="https://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0/-/commit/1e668c3ba6d5930afb1746ce0c20e7a9ef63dd50">RSN IE</a> fixes use vdev crypto, as on SM8350. The <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_RELATED_CASES.md#other-socs">SDM845 and SDM710 tags we checked</a> retain the legacy path.</p>
-</section>
-</article>
-<footer>
- <a href="https://github.com/noahhhi/coral-wifi-pmf-fix#magisk-preview-module">Magisk module</a>
- <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_THROUGHPUT.md">Test details</a>
- <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_RELATED_CASES.md">References</a>
-</footer>
-</main>
-</body>
+<body><a href="optional-pmf.html">Pixel 4 XL · Optional PMF</a></body>
 </html>

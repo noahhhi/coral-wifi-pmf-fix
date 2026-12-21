@@ -1,10 +1,10 @@
 # Related PMF throughput reports and driver changes
 
-The [Pixel 4 XL tests](PMF_THROUGHPUT.md) link the slowdown to optional
-Protected Management Frames (PMF). A capture on WCN3990 shows how missing
-PMF state can prevent Block Ack setup. **Whether that happened on the
-Pixel remains open.** The stock slowdown has no corresponding capture
-or Block Ack trace.
+The [Pixel 4 XL tests](PMF_THROUGHPUT.md) reproduced a loss of aggregation
+under optional PMF and recovery after the driver fix. On WCN3990, an
+over-the-air trace shows an unprotected ADDBA request going unanswered.
+The [comparison](https://noahhhi.github.io/coral-wifi-pmf-fix/optional-pmf.html#addba)
+pairs that trace with the Pixel counters and the Mi MIX 2 observations.
 
 All rates below are in Mbit/s from the wireless client's perspective.
 Compare results within each test.
