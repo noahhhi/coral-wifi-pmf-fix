@@ -136,6 +136,6 @@ source change is portable.
 ## License and binaries
 
 Original upstream files retain their copyright and license notices. The small
-repository-authored scripts and documentation are ISC licensed. Release
+repository-authored scripts retain the [ISC license](LICENSES/Project-ISC.txt). Independently owned original documentation prose is also offered under [MITNC-1.0](LICENSE), without withdrawing any existing ISC permissions. Release
 `wlan.ko` objects retain the licenses of the corresponding kernel/qcacld source;
 see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

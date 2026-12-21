@@ -3,6 +3,8 @@ SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
 Copyright (c) 2026 noahhhi
 
+Scope: This grant covers only independently owned original documentation prose by noahhhi. Existing contributions already offered under ISC remain available under the prior terms in LICENSES/Project-ISC.txt. Upstream kernel/qcacld code and patches, vendor content, binaries, and other third-party material are excluded.
+
 Permission is hereby granted, free of charge, to any person or entity —
 EXCEPT any Excluded Party defined below — obtaining a copy of this
 software, source code, research, prose, documentation, benchmarks,
