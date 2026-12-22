@@ -1,0 +1,41 @@
+diff --git a/drivers/staging/qcacld-3.0/core/sme/src/csr/csr_api_roam.c b/drivers/staging/qcacld-3.0/core/sme/src/csr/csr_api_roam.c
+index 60bc82aac2fe..c00b327f1a2e 100644
+--- a/drivers/staging/qcacld-3.0/core/sme/src/csr/csr_api_roam.c
++++ b/drivers/staging/qcacld-3.0/core/sme/src/csr/csr_api_roam.c
+@@ -15511,7 +15511,8 @@ static void csr_set_mgmt_enc_type(struct csr_roam_profile *profile,
+ 		 profile->mgmt_encryption_type,
+ 		 profile->MFPEnabled, profile->MFPRequired);
+ 
+-	if (profile->MFPEnabled)
++	if (profile->MFPEnabled ||
++	    (profile->MFPCapable && csr_is_mfpc_capable(&ies->RSN)))
+ 		csr_join_req->MgmtEncryptionType =
+ 					profile->mgmt_encryption_type;
+ 	else
+diff --git a/drivers/staging/qcacld-3.0/core/sme/src/csr/csr_util.c b/drivers/staging/qcacld-3.0/core/sme/src/csr/csr_util.c
+index 73cc672d1b35..7eda89898566 100644
+--- a/drivers/staging/qcacld-3.0/core/sme/src/csr/csr_util.c
++++ b/drivers/staging/qcacld-3.0/core/sme/src/csr/csr_util.c
+@@ -4076,10 +4076,9 @@ uint8_t csr_construct_rsn_ie(tpAniSirGlobal pMac, uint32_t sessionId,
+ 
+ #ifdef WLAN_FEATURE_11W
+ 		/* Advertise BIP in group cipher key management only if PMF is
+-		 * enabled and AP is capable.
++		 * supported by both the station and AP.
+ 		 */
+-		if (pProfile->MFPEnabled &&
+-			(RSNCapabilities.MFPCapable && pProfile->MFPCapable)) {
++		if (RSNCapabilities.MFPCapable && pProfile->MFPCapable) {
+ 			pGroupMgmtCipherSuite =
+ 				(uint8_t *) pPMK + sizeof(uint16_t) +
+ 				(pPMK->cPMKIDs * CSR_RSN_PMKID_SIZE);
+@@ -4105,8 +4104,7 @@ uint8_t csr_construct_rsn_ie(tpAniSirGlobal pMac, uint32_t sessionId,
+ 							      (pPMK->cPMKIDs *
+ 							CSR_RSN_PMKID_SIZE));
+ #ifdef WLAN_FEATURE_11W
+-		if (pProfile->MFPEnabled &&
+-			(RSNCapabilities.MFPCapable && pProfile->MFPCapable)) {
++		if (RSNCapabilities.MFPCapable && pProfile->MFPCapable) {
+ 			if (0 == pPMK->cPMKIDs)
+ 				pRSNIe->IeHeader.Length += sizeof(uint16_t);
+ 			pRSNIe->IeHeader.Length += CSR_WPA_OUI_SIZE;
