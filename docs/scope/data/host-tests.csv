@@ -1,0 +1,7 @@
+signature,target,driver_version,patch,direct_peer_cases_per_variant,paired_rsn_cases,rejected_in_both,expected_changed_pairs,result
+c59b60cdd6b40e72,android_kernel_asus_sdm845@lineage-22.2,5.2.03.31L,legacy-5.2.03.diff,96,108,24,24,passed
+a2bbf0f49de468af,android_kernel_essential_msm8998@lineage-22.2,5.1.1.77V,coral.diff,96,108,24,24,passed
+f491fee04fa073bc,android_kernel_google_msm-4.9@lineage-22.2,6.0.0.0A,coral.diff,96,108,24,24,passed
+fc613b0d3a3f1a19,android_kernel_google_wahoo@lineage-22.2,5.2.1.1L,coral.diff,96,108,24,24,passed
+88c5dcd4b2dda694,android_kernel_lge_msm8998@lineage-22.2,5.2.03.31F,legacy-5.2.03.diff,96,108,24,24,passed
+bd22d89ed4309aef,android_kernel_samsung_a71@lineage-23.2,5.2.03.33S,legacy-5.2.03.diff,96,108,24,24,passed

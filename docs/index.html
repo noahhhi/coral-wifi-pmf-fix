@@ -8,6 +8,7 @@
 <script>
   // Keep old Gerrit deep links, including #qualcomm, on the same article.
   const article = new URL('optional-pmf.html', location.href);
+  article.search = location.search;
   article.hash = location.hash;
   location.replace(article.href);
 </script>

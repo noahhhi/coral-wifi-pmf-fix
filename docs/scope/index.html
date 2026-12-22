@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Optional PMF · Device and driver lookup</title>
+<meta name="description" content="Check a LineageOS device, kernel branch or Qualcomm qcacld-3.0 tag for the optional PMF code path.">
+<link rel="stylesheet" href="../report.css?v=5">
+<link rel="stylesheet" href="lookup.css">
+<script src="lookup.js" defer></script>
+</head>
+<body>
+<main class="lookup">
+<header><a href="../optional-pmf.html#scope">← Optional PMF on the Pixel 4 XL</a><time datetime="2026-12-22">22 Dec 2026</time></header>
+<h1>Device and driver lookup</h1>
+<p id="caption">Check which PMF code path a kernel uses. Device matches come from source and build settings.</p>
+<nav id="views" aria-label="Source tables"></nav>
+<form id="filters" role="search">
+  <input id="query" type="search" aria-label="Search this table" placeholder="Search by device, codename or driver" autocomplete="off" spellcheck="false">
+  <select id="group" aria-label="Filter by code path">
+    <option value="">All paths</option>
+    <option value="legacy">Legacy check</option>
+    <option value="review">Needs review</option>
+    <option value="new">Newer path</option>
+    <option value="fixed">Patched</option>
+    <option value="other">Other / outside scope</option>
+  </select>
+  <button type="reset">Reset</button>
+</form>
+<div class="info"><span id="count" role="status">Loading source data…</span><a id="raw" href="data/lineage-devices.csv">View CSV</a></div>
+<div id="listing">
+  <table id="grid" aria-describedby="caption"><thead></thead><tbody></tbody></table>
+  <div class="pager"><button id="back" type="button">Previous</button><span id="page"></span><button id="next" type="button">Next</button></div>
+</div>
+<noscript>Enable JavaScript to filter these tables or <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/tree/main/docs/scope/data">browse the CSV files on GitHub</a>.</noscript>
+<details>
+<summary>How to read these results</summary>
+<p><b>Legacy check</b> means the driver uses a Required-only flag to choose a peer cipher. Check the actual build and reproduce before patching. <b>Needs review</b> includes conditional builds and versions with multiple implementations. Pixel 5 uses the affected path and needs a separate backport.</p>
+<p><b>Newer path</b> means the driver reads vdev state. <b>Patched</b> identifies the Pixel fix in source. Both skip this backport. Other Wi-Fi drivers and unknown layouts are outside this check.</p>
+<p>Driver versions come from <code>qwlan_version.h</code>. Qualcomm tags may share a commit. Version ranges give the first and last samples observed for a path, with gaps possible between them.</p>
+</details>
+<footer><a href="https://github.com/noahhhi/coral-wifi-pmf-fix/tree/main/docs/scope/data">All source tables</a><a href="https://github.com/noahhhi/coral-wifi-pmf-fix/tree/main/tools/pmf">Scripts &amp; patches</a><a href="../optional-pmf.html#backports">Backport process</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+Pixel 5 (redfin)  |  redbull  |  LineageOS 24.0
+Kernel: ae74f4e0a70ef0d84d3b5f0cf130b06d1bc596c7
+Driver: qcacld-3.0 5.2.05.22K, in tree
+Configuration: redbull_defconfig, ARCH=arm64, LLVM=1, LLVM_IAS=1
+Toolchain: Android clang 20.0.0 r547379
+Checked off-device: preprocessor and object files, no device or throughput test.
+
+CONFIG_CNSS_GENL=m
+CONFIG_QCA_CLD_WLAN=m
+CONFIG_ICNSS=m
+CPP + CC [M] passed: core/hdd/src/wlan_hdd_assoc.c
+CPP + CC [M] passed: core/hdd/src/wlan_hdd_cfg80211.c
+CPP + CC [M] passed: core/mac/src/pe/lim/lim_assoc_utils.c
+CPP + CC [M] passed: core/mac/src/pe/lim/lim_process_assoc_rsp_frame.c
+CPP + CC [M] passed: core/mac/src/pe/lim/lim_process_mlm_req_messages.c
+CPP + CC [M] passed: core/mac/src/pe/lim/lim_process_sme_req_messages.c
+CPP + CC [M] passed: core/sme/src/csr/csr_api_roam.c
+CPP + CC [M] passed: core/sme/src/csr/csr_util.c
+CPP + CC [M] passed: core/wma/src/wma_mgmt.c
+Flags for all nine: WLAN_FEATURE_11W, WLAN_CONV_CRYPTO_SUPPORTED. No WLAN_CONV_CRYPTO_IE_SUPPORT.
+
+wlan_hdd_cfg80211.c: 19554, required-only MFPEnabled
+wlan_hdd_assoc.c: 5581–5582, separate MFPCapable and MFPRequired
+csr_util.c: 4101–4106, 4152, 4179, bilateral MFPC but both BIP decisions require MFPEnabled
+csr_api_roam.c: 15429–15443 and 16353, NONE when MFPEnabled is clear
+lim_process_sme_req_messages.c: 1209–1222 and 1482, legacy helper selected, NONE disables RMF
+lim_assoc_utils.c: 3946–3949, passes RMF into the peer context
+wma_mgmt.c: 1520–1521, WMI_PEER_PMF 0x08000000 requires RMF
+LLVM IR confirms the active legacy helper, no alternate vdev helper logging string.

@@ -93,10 +93,39 @@ The subsequent AP check only ran when `MFPEnabled` was already true.
   on `lineage-22.1` was abandoned after a [reviewer reported another slowdown](https://review.lineageos.org/c/LineageOS/android_kernel_google_redbull/+/412447/comment/c3c786ae_8b9bcb2e/)
   on WPA2-PSK without PMF.
 
-These reports leave the redbull failure mechanism open. The
+The
 [coral patch](../patches/qcacld-optional-pmf-lineage-23.2-d5e735b3-minimal.diff)
 checks both peers for optional PMF at all three decisions and keeps the
 explicit Required path. It leaves the profile flags unchanged.
+
+### Pixel 5 (redfin) on LineageOS 23 and 24
+
+[Issue 9480](https://gitlab.com/LineageOS/issues/android/-/issues/9480) reports
+15–20 Mbps in both directions on 5 GHz with WPA2/WPA3 mixed mode. Open,
+WPA2-only and WPA3-only networks worked normally. The report identifies
+[kernel ca38b8545c8b](https://github.com/LineageOS/android_kernel_google_redbull/commit/ca38b8545c8bebe59a1229cd72e42d0b30c56378).
+Its CSR cipher selection, RSN builder and LIM JOIN files are byte-identical
+to those in [the LineageOS 24.0 snapshot](https://github.com/LineageOS/android_kernel_google_redbull/tree/ae74f4e0a70ef0d84d3b5f0cf130b06d1bc596c7/drivers/staging/qcacld-3.0).
+Both use qcacld-3.0 5.2.05.22K.
+
+I [compiled nine qcacld objects](scope/data/redbull-build.txt) using the LineageOS 24.0
+[redbull_defconfig](https://github.com/LineageOS/android_kernel_google_redbull/blob/ae74f4e0a70ef0d84d3b5f0cf130b06d1bc596c7/arch/arm64/configs/redbull_defconfig#L541)
+and AOSP Clang r547379. Kbuild enabled `WLAN_FEATURE_11W` and
+`WLAN_CONV_CRYPTO_SUPPORTED` and left `WLAN_CONV_CRYPTO_IE_SUPPORT`
+undefined. The preprocessed JOIN code selected the legacy branch.
+
+- The default [CSR path](https://github.com/LineageOS/android_kernel_google_redbull/blob/ae74f4e0a70ef0d84d3b5f0cf130b06d1bc596c7/drivers/staging/qcacld-3.0/core/sme/src/csr/csr_api_roam.c#L15429-L15443)
+  selects no management cipher when the request leaves PMF optional.
+- The alternate [vdev path](https://github.com/LineageOS/android_kernel_google_redbull/blob/ae74f4e0a70ef0d84d3b5f0cf130b06d1bc596c7/drivers/staging/qcacld-3.0/core/mac/src/pe/lim/lim_process_sme_req_messages.c#L1185-L1222)
+  still requires both MFPC and MFPR.
+
+In a [host test](scope/data/redbull-join.csv), I compiled the extracted
+CSR and LIM functions with Clang and mocked driver dependencies, including
+a valid management cipher. I ran both settings of
+`WLAN_CONV_CRYPTO_IE_SUPPORT` with a fresh session. With both peers at
+`0x80` and a non-required request, both paths left `limRmfEnabled=0`.
+The required control at `0xc0` set it to 1. The stock Pixel 5 driver matches the faulty
+path. Its backport needs separate context from the coral patch.
 
 ## Qualcomm source history
 

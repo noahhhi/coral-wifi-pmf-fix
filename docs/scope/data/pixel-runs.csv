@@ -1,0 +1,6 @@
+phase,driver,ap_pmf,rsn_caps,akm,frequency_mhz,width_mhz,window_s,request_drop,request_start,request_sent,ba_success,ba_failed,ba_stopped,response_start,response_sent,down_mbps,down_duration,down_bytes,down_rssi,rx_mpdu,rx_ampdu,rx_ratio,rx_phy,up_mbps,up_duration,up_bytes,up_rssi,tx_mpdu,tx_ampdu,tx_ratio,tx_phy
+patched1,patched,optional,0x0080,PSK,5745,80,31,0,1,1,1,0,0,1,1,632.21,7.024,555089920,-34.0,86959,3534,24.606,866.7,575.74,7.0,503792168,-34.0,117358,12006,9.775,866.7
+stock1,stock,optional,0x0080,PSK,5745,80,31,0,44,44,0,44,44,0,0,16.065,7.226,14510592,-33.5,10386,10388,1.0,866.7,40.095,7.0,35085152,-34.0,25555,25555,1.0,866.7
+stock-off,stock,off,0x0000,PSK,5745,80,31,0,1,1,1,0,0,1,1,628.217,7.012,550606656,-33.0,84829,3490,24.306,866.7,592.899,7.0,518787520,-33.0,120806,11091,10.892,866.7
+stock2,stock,optional,0x0080,PSK,5745,80,31,0,43,43,0,43,43,0,0,17.219,7.214,15527312,-34.0,11017,11018,1.0,866.7,44.022,7.0,38522008,-34.0,27952,27952,1.0,866.7
+patched2,patched,optional,0x0080,PSK,5745,80,31,0,1,1,1,0,0,1,1,634.077,7.017,556138496,-33.0,85764,3532,24.282,866.7,565.899,7.0,495163456,-34.0,115417,12758,9.047,866.7

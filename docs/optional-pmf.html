@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Restoring Wi‑Fi aggregation on the Pixel 4 XL</title>
-<meta name="description" content="How a missing PMF flag in qcacld-3.0 affected Wi-Fi frame aggregation on coral. The patch, the measurements and the upstream work.">
+<title>How optional PMF slowed Wi-Fi on the Pixel 4 XL</title>
+<meta name="description" content="Pixel 4 XL Block Ack measurements, the qcacld-3.0 fix and a searchable index of LineageOS devices and Qualcomm driver revisions.">
 <link rel="canonical" href="https://noahhhi.github.io/coral-wifi-pmf-fix/optional-pmf.html">
-<link rel="stylesheet" href="report.css?v=4">
+<link rel="stylesheet" href="report.css?v=5">
 </head>
 <body>
 <main>
@@ -15,28 +15,30 @@
   <time datetime="2026-12-22">22 Dec 2026</time>
 </header>
 <article>
-<h1>Restoring Wi‑Fi aggregation on the Pixel 4 XL</h1>
-<nav aria-label="Patch">
-  <a href="https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169">LineageOS 24.0 · merged</a>
-  <a href="https://github.com/LineageOS/android_kernel_google_msm-4.14/commit/aa1404d9ef7e276c27da819136126082379643c1"><code>aa1404d9ef7e</code></a>
+<h1>How optional PMF slowed Wi-Fi on the Pixel 4 XL</h1>
+<nav aria-label="Report">
+  <a href="https://review.lineageos.org/c/LineageOS/android_kernel_google_msm-4.14/+/523169">LineageOS #523169 · merged</a>
   <a href="diff.html">Diff <span class="plus">+5</span> <span class="minus">−6</span></a>
+  <a href="scope/index.html">Device &amp; driver lookup →</a>
 </nav>
 
-<p>Fixing optional PMF in qcacld-3.0 restored aggregation in both directions. Median downloads on the Pixel 4 XL rose from <strong>14.4 to 606.1 Mbps</strong> on the same hotspot.</p>
-
-<p>On <code>coral</code>, qcacld-3.0 sets <code>MFPEnabled</code> only for <code>NL80211_MFP_REQUIRED</code>. Even with MFPC on both sides, <code>MgmtEncryptionType</code> could remain <code>NONE</code>, leaving <a href="https://github.com/LineageOS/android_kernel_google_msm-4.14/blob/ac0306ac85b102ec1cfea5d43d7cba8c6a9ebb0a/drivers/staging/qcacld-3.0/core/wma/src/wma_mgmt.c#L1404-L1405"><code>WMI_PEER_PMF</code></a> clear.</p>
-
-<section>
-<h2 class="source"><a href="diff.html#csr_api_roam.c">csr_api_roam.c</a> <code>csr_set_mgmt_enc_type()</code></h2>
+<section id="cause">
+<h2>Root cause</h2>
+<p>The Pixel negotiated protected management frames (PMF). The driver set <code>MFPEnabled</code> only when PMF was required, so it could skip the management cipher and leave <a href="https://github.com/LineageOS/android_kernel_google_msm-4.14/blob/ac0306ac85b102ec1cfea5d43d7cba8c6a9ebb0a/drivers/staging/qcacld-3.0/core/wma/src/wma_mgmt.c#L1404-L1405"><code>WMI_PEER_PMF</code></a> clear. Block Ack setup failed and frame aggregation stopped.</p>
+<p class="source"><a href="diff.html#csr_api_roam.c">csr_api_roam.c</a> <code>csr_set_mgmt_enc_type()</code></p>
 <!-- join:start -->
 <pre><span class="minus">- if (profile-&gt;MFPEnabled)</span><span class="plus">+ if (profile-&gt;MFPEnabled ||</span><span class="plus">+     (profile-&gt;MFPCapable &amp;&amp; csr_is_mfpc_capable(&amp;ies-&gt;RSN)))</span></pre>
 <!-- join:end -->
-<p><a href="diff.html#csr_util.c"><code>csr_util.c</code></a> uses the same MFPC check for the BIP suite and RSN IE length.</p>
+<p>The fix checks both peers’ capabilities when setting the cipher and building the <a href="diff.html#csr_util.c">RSN element</a>. Median download speed rose from <strong>14.4 to 606.1 Mbps</strong> on the same hotspot.</p>
 </section>
 
-<section id="evidence">
-<h2>5 GHz hotspot test</h2>
-<p class="note">Android 17 · rc2 · WPA2/WPA3 transition · PSK · 4 TCP streams</p>
+<section id="trigger">
+<h2>When it happens</h2>
+<p>The phone and AP negotiate PMF without requiring it. I reproduced this over PSK on a 5 GHz WPA2/WPA3 transition network with <code>MFPC=1, MFPR=0</code>.</p>
+<p id="addba">The Pixel sent 87 ADDBA requests across two runs. <strong>All 87 TX negotiations failed.</strong> Both patched runs and the stock PMF-off control logged zero failures. <a href="evidence/pmf-ba-trace.txt">Firmware log</a></p>
+<details id="evidence">
+<summary>Throughput and aggregation measurements</summary>
+<p class="note">Pixel 4 XL · Android 17 · 4 TCP streams · three-run medians</p>
 <!-- results:start -->
 <table><thead><tr><th scope="col">Driver</th>
 <th scope="col">↓ Mbps</th><th scope="col">↑ Mbps</th><th scope="col">RX</th><th scope="col">TX</th></tr></thead>
@@ -50,35 +52,66 @@
 </tbody>
 </table>
 <!-- results:end -->
-<p class="note">Three-run medians · RX and TX = ΔMPDU/ΔA-MPDU · <a href="evidence/pmf-usb-crossover.csv">48 transfers</a></p>
-<p>Median RX PHY stayed at 866.7 Mbps. The <a href="evidence/controlled-a-b-a.txt">earlier 25 Mbps observation</a> came from a single-stream test on LineageOS 23.2.</p>
+<p class="note">RX and TX show MPDUs per A-MPDU. Median RX link rate held at 866.7 Mbps. Each patched run and the PMF-off control recorded one successful BA negotiation and one ADDBA response send. <a href="evidence/pmf-usb-crossover.csv">48 transfers</a> · <a href="evidence/pmf-ba-events.csv">Five separate firmware recordings</a></p>
+<p>The <a href="evidence/controlled-a-b-a.txt">earlier 25 Mbps result</a> came from a single-stream test. The throughput varied with the test setup.</p>
+</details>
+<details id="comparison">
+<summary>Related findings on WCN3990 and Mi MIX 2</summary>
+<p>Shunsuke Nagashima <a href="https://www.mail-archive.com/ath10k@lists.infradead.org/msg18135.html">captured unprotected ADDBA requests</a> on WCN3990 with ath10k. The AP did not answer. Setting the peer PMF flag <a href="https://www.mail-archive.com/ath10k@lists.infradead.org/msg18217.html">restored Block Ack</a>.</p>
+<p>On <a href="https://review.lineageos.org/c/LineageOS/android_kernel_xiaomi_msm8998/+/511996/1">Mi MIX 2</a>, frames arrived singly about 170 µs apart. A separate driver change raised downloads from 36 to 590 Mbps. On the Pixel, receive aggregation rose from 1 to about 21 frames per aggregate.</p>
+</details>
 </section>
 
-<section id="addba">
-<h2>Block Ack failed on the Pixel</h2>
-<p class="note">qcacld-3.0 5.2.03.9H · WLAN FW 3.2.0.9.554.1 · <a href="evidence/pmf-ba-trace.txt">Firmware log</a> · <a href="evidence/pmf-ba-events.csv">Five follow-up runs</a></p>
-<p>With optional PMF and the stock driver, the firmware logged 87 ADDBA request sends and <strong>87 failed TX negotiations</strong> (44 + 43). It logged no successes or response sends. Both patched runs and the stock PMF-off control each recorded one success, one response send and zero failures.</p>
-</section>
-<section id="comparison">
-<h2>What the three cases share</h2>
-<p>Both ath10k and qcacld could omit the peer PMF flag after negotiating PMF.</p>
-<ul>
-<li><a href="https://www.mail-archive.com/ath10k@lists.infradead.org/msg18135.html">WCN3990</a> — Shunsuke Nagashima’s trace showed no AP response to the station’s unprotected ADDBA requests. Setting the flag <a href="https://www.mail-archive.com/ath10k@lists.infradead.org/msg18217.html">restored Block Ack</a>.</li>
-<li><a href="https://review.lineageos.org/c/LineageOS/android_kernel_xiaomi_msm8998/+/511996/1">Mi MIX 2</a> — Frames arrived singly, about 170 µs apart. Download throughput rose from 36 to 590 Mbps after the fix.</li>
-<li><a href="evidence/pmf-usb-crossover.csv">Pixel 4 XL</a> — The fix restored aggregation in both directions. RX rose from 1 to about 21 MPDUs per A-MPDU and TX from 1 to 8–11.</li>
-</ul>
-</section>
-
-<section id="qualcomm">
-<h2>Upstream</h2>
-<p>Qualcomm’s <a href="https://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0/-/commit/2d0aebada0f535d64fd7a1d45270ed3f0e640c92">JOIN</a> and <a href="https://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0/-/commit/1e668c3ba6d5930afb1746ce0c20e7a9ef63dd50">RSN IE</a> fixes use vdev crypto, as on SM8350. The <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_RELATED_CASES.md#other-socs">SDM845 and SDM710 tags we checked</a> retain the legacy path.</p>
+<section id="scope">
+<h2>Which devices and drivers are affected?</h2>
+<p><strong>Pixel 4 XL</strong> · qcacld <code>5.2.03.9H</code> · WLAN firmware <code>3.2.0.9.554.1</code>. The driver fix restored aggregation on the same firmware.</p>
+<p>I used an AI agent to check 7,456 Qualcomm tags and 380 LineageOS targets. The legacy check appears in <a href="scope/index.html?view=kernels&amp;group=legacy">27 kernel branches</a> covering <a href="scope/index.html?group=legacy">59 targets</a>. I verified that the <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/tree/main/tools/pmf">backport patches</a> apply and revert on all 27.</p>
+<figure id="qualcomm">
+<figcaption>Selected qcacld-3.0 ranges <span>Distinct source commits</span></figcaption>
+<!-- ranges:start -->
+<table class="ranges"><thead><tr><th scope="col">Driver version</th><th scope="col">Commits</th><th scope="col">Code path</th></tr></thead><tbody>
+<tr class="legacy"><th scope="row"><a href="scope/index.html?view=tags&amp;family=5.1.0&amp;status=PRIORITY">5.1.0.36B – 5.1.0.71T</a></th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:13.27%"></i></span><b>132</b></div></td><td>Legacy check</td></tr>
+<tr class="legacy"><th scope="row"><a href="scope/index.html?view=tags&amp;family=5.1.1&amp;status=PRIORITY">5.1.1.2F – 5.1.1.79F</a></th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:53.07%"></i></span><b>528</b></div></td><td>Legacy check</td></tr>
+<tr class="legacy"><th scope="row"><a href="scope/index.html?view=tags&amp;family=5.2.0&amp;status=PRIORITY">5.2.0.32U – 5.2.0.100Q</a></th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:11.46%"></i></span><b>114</b></div></td><td>Legacy check</td></tr>
+<tr class="legacy"><th scope="row"><a href="scope/index.html?view=tags&amp;family=5.2.03&amp;status=PRIORITY">5.2.03.7N – 5.2.03.33S</a></th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:43.52%"></i></span><b>433</b></div></td><td>Legacy check</td></tr>
+<tr class="review"><th scope="row"><a href="scope/index.html?view=tags&amp;q=5.2.05.23C">5.2.05.23C</a></th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:9.95%"></i></span><b>99</b></div></td><td>Mixed</td></tr>
+<tr class="new"><th scope="row"><a href="scope/index.html?view=tags&amp;family=5.2.022&amp;status=VDEV_BOTH">5.2.022.3Y – 5.2.022.12B</a></th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:21.71%"></i></span><b>216</b></div></td><td>vdev</td></tr>
+<tr class="new"><th scope="row"><a href="scope/index.html?view=tags&amp;family=2.0.8&amp;status=VDEV_BOTH">2.0.8.4I – 2.0.8.35J</a></th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:27.84%"></i></span><b>277</b></div></td><td>vdev</td></tr>
+<tr class="new"><th scope="row"><a href="scope/index.html?view=tags&amp;family=5.2.1&amp;status=CM_VDEV">5.2.1.2Q – 5.2.1.180B</a></th><td><div class="rate"><span class="scale" aria-hidden="true"><i style="width:100.00%"></i></span><b>995</b></div></td><td>New CM</td></tr>
+</tbody></table>
+<!-- ranges:end -->
+<p class="note">Ranges cover sampled tags. Leading zeroes distinguish branches. <a href="scope/index.html?view=ranges">All ranges →</a></p>
+</figure>
+<p><strong>Version overlap.</strong> For <code>5.2.05</code>, check the source and build flags. Of 99 commits labeled <a href="scope/index.html?view=tags&amp;q=5.2.05.23C">5.2.05.23C</a>, 93 depend on build settings and six use the newer path.</p>
+<p id="redfin"><strong>Pixel 5 (redfin) · affected driver.</strong> The <a href="scope/data/redbull-build.txt">LineageOS 24.0 build</a> of <code>5.2.05.22K</code> selects the same faulty check. A <a href="scope/data/redbull-join.csv">host test</a> reproduced it. A <a href="https://gitlab.com/LineageOS/issues/android/-/issues/9480">Pixel 5 owner</a> reported 15–20 Mbps in mixed mode and normal speeds with WPA2 or WPA3 alone.</p>
+<p id="nio"><strong>Motorola edge s / moto g100 (<a href="scope/index.html?q=nio">nio</a>) · unaffected.</strong> Both the <a href="https://github.com/MotorolaMobilityLLC/vendor-qcom-opensource-wlan-qcacld-3.0/blob/d60c6fd87dda3dcf915bd46d938c219f2cbc3442/core/sme/src/csr/csr_util.c#L2908-L2934">early 5.2.022.4U source</a> and <a href="https://github.com/LineageOS/android_kernel_motorola_sm8250/blob/51bedf5f3ced41940462c10ac087024e314f6f58/drivers/staging/qcacld-3.0/core/mac/src/pe/lim/lim_process_sme_req_messages.c#L1161-L1191">LineageOS 5.2.022.12B</a> use vdev crypto and bypass this check.</p>
+<details id="history">
+<summary>Qualcomm changes and release markers</summary>
+<p>Qualcomm changed <a href="https://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0/-/commit/2d0aebada0f535d64fd7a1d45270ed3f0e640c92">JOIN</a> in 5.2.0.168X. The bilateral RSN capability check appears in <a href="https://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0/-/commit/3997382aba785a26bfccf65c71a499066b3a2472">5.2.0.184N</a> and <a href="https://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0/-/commit/1e668c3ba6d5930afb1746ce0c20e7a9ef63dd50">5.2.022.1R</a>. These changes use vdev crypto. The Pixel patch implements the same policy in the legacy CSR code.</p>
+<p>On 5.2.05.23C the first KAMORTA tags I found with both changes were <a href="scope/index.html?view=tags&amp;q=LA.UM.9.15.2.c1-21400">c1-21400</a> and <a href="scope/index.html?view=tags&amp;q=LA.UM.9.15.2.c29-01300">c29-01300</a>.</p>
+</details>
+<details id="backports">
+<summary>How to check a backport</summary>
+<p>The <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/tree/main/tools/pmf">scanner and patch helper</a> cover six source groups. <a href="scope/index.html?group=review">Nine other targets</a>, including Pixel 5, need separate review.</p>
+<p>Start with one reproducible case from <a href="https://gitlab.com/LineageOS/issues/android/-/issues/8865">OnePlus 6T or Xperia XZ3</a>. Compare the stock and patched builds with PMF off, optional and required. Record reconnects, throughput and aggregation. Review each shared kernel branch separately.</p>
+</details>
 </section>
 </article>
 <footer>
- <a href="https://github.com/noahhhi/coral-wifi-pmf-fix#magisk-preview-module">Magisk module</a>
+ <a href="scope/index.html">Source lookup</a>
+ <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/tree/main/tools/pmf">Scripts &amp; patches</a>
  <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_THROUGHPUT.md">Test details</a>
  <a href="https://github.com/noahhhi/coral-wifi-pmf-fix/blob/main/docs/PMF_RELATED_CASES.md">References</a>
+ <a href="https://github.com/noahhhi/coral-wifi-pmf-fix#magisk-preview-module">Magisk module</a>
 </footer>
 </main>
+<script>
+function openLinkedDetails() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target instanceof HTMLDetailsElement) target.open = true;
+}
+openLinkedDetails();
+addEventListener('hashchange', openLinkedDetails);
+</script>
 </body>
 </html>
